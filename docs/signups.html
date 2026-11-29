@@ -86,6 +86,8 @@ button:disabled{opacity:.55;cursor:default}
 .pe-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:0 0 8px}
 .pe-addrow{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:8px;align-items:center}
 .pe-add .m{margin:8px 0 0}
+.pe-addq.ansed{padding:10px 0 0;background:none;border:0}
+.pe-r.new{animation:peNew 1.6s ease-out}@keyframes peNew{from{background:color-mix(in srgb,var(--acc) 22%,var(--card))}}
 .pe-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px 4px}
 .pe-tools input{max-width:280px}
 .pe-g{padding:6px 16px 10px}
@@ -508,6 +510,12 @@ select.ddn{display:none!important}
     return `<div class="ansed"><h5>Answers for ${esc(p.n)}</h5>${o.qs.map((q, j) => `<div class="grp"><b>${esc(q.q)}</b>${q.choices.map((c, k) => `<label class="ck"><input type="${q.multi ? 'checkbox' : 'radio'}" name="ae${j}" value="${k}" data-aj="${j}"${((p.ans || [])[j] || []).includes(k) ? ' checked' : ''}> ${esc(c)}</label>`).join('')}</div>`).join('')}
       <div class="row"><button type="button" class="sm pri" data-asave="${esc(e.id)}">Save answers</button><button type="button" class="sm" data-acancel="${esc(e.id)}">Cancel</button></div></div>`;
   }
+  const addOpt = {};
+  function addQs(e, i) {
+    const o = e.opts[i];
+    if (!o || !o.qs || !o.qs.length) return '';
+    return o.qs.map((q, j) => `<div class="grp"><b>${esc(q.q)}${q.multi ? ' <span class="m">(one or more)</span>' : ''}</b>${q.choices.map((c, k) => `<label class="ck"><input type="${q.multi ? 'checkbox' : 'radio'}" name="aq${esc(e.id)}_${j}" value="${k}" data-aqj="${j}"> ${esc(c)}</label>`).join('')}</div>`).join('');
+  }
   function editor(e) {
     const mv = p => `<label class="pe-mv">Move to<select data-mv="${esc(e.id)}" data-s="${esc(p.s)}">${e.opts.map((x, k) => `<option value="${k}"${k === p.o ? ' selected' : ''}>${esc((x.emoji ? x.emoji + ' ' : '') + x.label)}</option>`).join('')}</select></label>`;
     const row = (p, wl, k) => { const o = e.opts[p.o] || {}, ans = (o.qs || []).map((qq, j) => ((p.ans || [])[j] || []).map(c => qq.choices[c]).filter(Boolean).join(', ')).filter(Boolean), open = ansEd && ansEd.id === e.id && ansEd.s === p.s;
@@ -515,17 +523,17 @@ select.ddn{display:none!important}
         <div class="pe-act">${mv(p)}${o.qs ? `<button type="button" class="sm" data-aed="${esc(e.id)}" data-s="${esc(p.s)}">${open ? 'Editing…' : 'Answers'}</button>` : ''}<button type="button" class="sm danger" data-rm="${esc(e.id)}" data-s="${esc(p.s)}" data-n="${esc(p.n)}">Remove</button></div>${open ? ansEditor(e) : ''}</div>`; };
     const groups = e.opts.map((o, i) => { const ps = sortP(e.list.filter(p => p.o === i && !p.w)), wl = e.list.filter(p => p.o === i && p.w).sort((a, b) => a.at - b.at);
       return `<section class="pe-g"><h4><span>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</span><b>${ps.length}${o.max ? ' / ' + o.max : ''}${wl.length ? ` · ${wl.length} waiting` : ''}</b></h4>${ps.length ? ps.map(p => row(p)).join('') : '<p class="pe-none">Nobody yet</p>'}${wl.length ? `<div class="pe-sub">Waitlist</div>${wl.map((p, k) => row(p, true, k)).join('')}` : ''}</section>`; }).join('');
-    return `<div class="pe"><div class="pe-add"><div class="pe-done"><div class="pe-h">Add a player</div></div><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-addname="${esc(e.id)}"><select data-addopt="${esc(e.id)}">${e.opts.map((o, k) => `<option value="${k}">${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</option>`).join('')}</select><button type="button" class="pri" data-add="${esc(e.id)}">Add</button></div>
-      <p class="m">If the option has follow-up questions, you pick their answers straight after. Every change updates the Discord post.</p></div>
+    return `<div class="pe"><div class="pe-add"><div class="pe-done"><div class="pe-h">Add a player</div></div><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-addname="${esc(e.id)}"><select data-addopt="${esc(e.id)}">${e.opts.map((o, k) => `<option value="${k}"${k === (addOpt[e.id] || 0) ? ' selected' : ''}>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</option>`).join('')}</select><button type="button" class="pri" data-add="${esc(e.id)}">Add</button></div>
+      <div class="pe-addq ansed" data-addq="${esc(e.id)}">${addQs(e, addOpt[e.id] || 0)}</div>
+      <p class="m">Pick the name, the option and any answers, then press Add. Every change updates the Discord post.</p></div>
       <div class="pe-tools"><input type="search" placeholder="Find a signed-up player…" data-pq="${esc(e.id)}"><span class="m">${e.list.length} signed up</span></div>${groups}</div>`;
   }
   function eventCard(e, hist, q) {
     const cols = colsOf(e).map(c => {
       const o = e.opts[c.i];
-      const tag = p => { const t = ansText(o, p.ans, c.skip); return t ? `<i class="tag atag" title="${esc(t)}">${esc(t)}</i>` : ''; };
       return `<div class="opt${c.quiet ? ' q' : ''}"><h4><span>${esc(c.name)}</span><b>${c.ps.length}${c.max ? ' / ' + c.max : ''}${c.wl.length ? ` · ${c.wl.length} waiting` : ''}</b></h4>${c.ps.length ? `<ul class="names">${c.ps.map(p =>
-        `<li><span title="${esc(p.n)}"${q && p.n.toLowerCase().includes(q) ? ' class="hl"' : ''}>${esc(p.n)}</span>${tag(p)}${atag(p)}</li>`).join('')}</ul>` : '<p class="none">Nobody yet</p>'}${c.wl.length && !hist ? `<div class="wlh">Waitlist</div><ul class="names">${c.wl.map((p, k) =>
-        `<li class="wl"><span title="${esc(p.n)}">${k + 1}. ${esc(p.n)}</span>${tag(p)}${atag(p)}</li>`).join('')}</ul>` : ''}</div>`;
+        `<li><span title="${esc(p.n)}"${q && p.n.toLowerCase().includes(q) ? ' class="hl"' : ''}>${esc(p.n)}</span>${atag(p)}</li>`).join('')}</ul>` : '<p class="none">Nobody yet</p>'}${c.wl.length && !hist ? `<div class="wlh">Waitlist</div><ul class="names">${c.wl.map((p, k) =>
+        `<li class="wl"><span title="${esc(p.n)}">${k + 1}. ${esc(p.n)}</span>${atag(p)}</li>`).join('')}</ul>` : ''}</div>`;
     }).join('');
     const tally = ALLY.map(a => `<span class="t${a}">${a} ${e.counts[a] || 0}${e.cap ? ' / ' + e.cap : ''}</span>`).join('');
     const meta = [e.start ? 'Starts ' + when(e.start) : '', e.closes ? (e.shut && !e.closed ? 'Closed ' : 'Closes ') + when(e.closes) : '', e.chans.map(chName).join(', '), e.list.filter(p => !p.w).length + ' replied'].filter(Boolean).join(' · ');
@@ -594,8 +602,16 @@ select.ddn{display:none!important}
       const box = document.querySelector(`[data-addname="${CSS.escape(id)}"]`), v = box.value.trim(), opt = Number(document.querySelector(`[data-addopt="${CSS.escape(id)}"]`).value);
       const hit = ROSTER && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.filter(([n]) => n.toLowerCase() === v.toLowerCase()).at(0));
       if (!hit) return toast('Pick a name from the list');
-      b.disabled = true; await player(id, { act: 'add', search: hit[2], opt }, `Added ${hit[0]}`); b.disabled = false;
-      const ne = byId(id); if (ne && ne.opts[opt] && ne.opts[opt].qs && ne.list.some(x => x.s === hit[2])) { ansEd = { id, s: hit[2] }; drawEvents(); }
+      if (ev.list.some(x => x.s === hit[2])) return toast(`${hit[0]} is already signed up. Use Move to or Answers on their row.`);
+      const o = ev.opts[opt], qbox = document.querySelector(`[data-addq="${CSS.escape(id)}"]`);
+      const ans = o && o.qs ? o.qs.map((q, j) => [...qbox.querySelectorAll(`[data-aqj="${j}"]:checked`)].map(x => Number(x.value))) : undefined;
+      const miss = ans && o.qs.find((q, j) => !ans[j].length);
+      if (miss) return toast(`Pick an answer for “${miss.q}”`);
+      addOpt[id] = opt;
+      b.disabled = true; await player(id, { act: 'add', search: hit[2], opt, ...(ans ? { ans } : {}) }, `Added ${hit[0]}`); b.disabled = false;
+      const row = [...document.querySelectorAll('.pe-r [data-rm]')].find(x => x.dataset.rm === id && x.dataset.s === hit[2]);
+      if (row) row.closest('.pe-r').classList.add('new');
+      const nb = document.querySelector(`[data-addname="${CSS.escape(id)}"]`); if (nb) nb.focus();
     }
     if (d.sclear) {
       const prev = EV.filter(x => x.id !== ev.id && x.sheet && x.sheet.url === ev.sheet.url).sort((x, y) => (y.start || y.at || 0) - (x.start || x.at || 0))[0];
@@ -622,6 +638,7 @@ select.ddn{display:none!important}
       matchTo(b.dataset.mgo, hit[2], hit[0], b);
     }
   }; $('histlist').onclick = listClick;
+  $('evlist').addEventListener('change', e => { const id = e.target.dataset.addopt; if (id == null) return; const ev = byId(id), i = Number(e.target.value); addOpt[id] = i; const q = document.querySelector(`[data-addq="${CSS.escape(id)}"]`); if (q && ev) q.innerHTML = addQs(ev, i); });
   $('evlist').onchange = e => { const s = e.target.closest('[data-mv]'); if (s) player(s.dataset.mv, { act: 'move', search: s.dataset.s, opt: Number(s.value) }, 'Moved'); };
   $('hq').oninput = drawHist;
   $('evlist').addEventListener('input', e => { const id = e.target.dataset.pq; if (id == null) return; const q = fold(e.target.value), card = e.target.closest('.pe');
