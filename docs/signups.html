@@ -413,18 +413,18 @@ select.ddn{display:none!important}
     plEv = e; plView = 'p'; lgLog = null; lgKind = 'all'; $('plt').textContent = e.title; $('plq').value = ''; drawPl(); $('pl').hidden = false; $('plq').focus();
   }
   const LGK = [['all', 'All'], ['cancel', 'Cancellations'], ['name', 'Name changes'], ['join', 'Sign-ups'], ['move', 'Switches & picks'], ['site', 'Officer changes']];
-  const lgIs = (x, k) => k === 'all' || (k === 'cancel' ? ['cancel', 'notme'].includes(x.k) : k === 'name' ? ['name', 'match'].includes(x.k) : k === 'join' ? ['join', 'add'].includes(x.k) : k === 'move' ? ['move', 'ans', 'promote'].includes(x.k) : x.by === 'site' || x.by === 'officer');
+  const lgIs = (x, k) => k === 'all' || (k === 'cancel' ? ['cancel', 'notme'].includes(x.k) : k === 'name' ? ['name', 'match'].includes(x.k) : k === 'join' ? ['join', 'add'].includes(x.k) : k === 'move' ? ['move', 'ans', 'promote'].includes(x.k) : ['site', 'officer', 'helper'].includes(x.by));
   function lgWhat(x) {
     const opt = `<b>${esc(x.w || '')}</b>`, picks = x.x ? ` (${esc(x.x)})` : '', was = esc(x.f || '');
     const only = x.f && x.w && x.f.startsWith(x.w + ' · ') ? esc(x.f.slice(x.w.length + 3)) : was;
     const t = {
       join: x.wl ? `Joined the waitlist for ${opt}${picks}` : `Signed up for ${opt}${picks}`,
-      add: `An officer signed them up for ${opt}${picks}`,
+      add: x.by === 'helper' ? `${esc(x.who || 'Someone')} signed them up on the Add players page for ${opt}${picks}` : `An officer signed them up for ${opt}${picks}`,
       move: x.by === 'site' ? `An officer moved them from ${was} to ${opt}${picks}` : `Switched from ${was} to ${opt}${picks}${x.wl ? ', and went on the waitlist' : ''}`,
       ans: x.by === 'site' ? `An officer changed their picks from ${only} to ${esc(x.x || '')}` : `Changed their picks from ${only} to <b>${esc(x.x || '')}</b>`,
       cancel: `Cancelled their ${opt} sign-up${picks}`,
       notme: `Said the ${opt} sign-up wasn't them, so it was removed`,
-      remove: `An officer removed them from ${opt}${picks}`,
+      remove: x.by === 'helper' ? `${esc(x.who || 'Someone')} removed them on the Add players page (was ${opt}${picks})` : `An officer removed them from ${opt}${picks}`,
       promote: `A spot opened up, so they moved off the waitlist into ${opt}`,
       name: `Changed their name from <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span>`,
       match: `An officer matched <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span> on the roster`,
@@ -461,7 +461,7 @@ select.ddn{display:none!important}
       const ansOf = t => { const j = (o.qs || []).findIndex(x => x.q === t); return j < 0 ? '' : ((p.ans || [])[j] || []).map(k => o.qs[j].choices[k]).filter(Boolean).join(', '); };
       return `<tr class="${p.w ? 'wl' : ''}"><td title="${esc(p.n)}">${esc(p.n)}</td><td>${atag(p)}</td><td>${o.emoji ? esc(o.emoji) + ' ' : ''}${esc(o.label || '')}${p.w ? ' <span class="m">(waitlist)</span>' : ''}</td>
         ${qs.map(t => { const v = ansOf(t); return `<td class="${v ? '' : 'dimc'}" title="${esc(v)}">${esc(v || '—')}</td>`; }).join('')}
-        <td class="${p.dn ? '' : 'dimc'}">${p.site ? '<span class="m">Added on the site</span>' : esc(p.dn || '—')}</td><td class="${p.du ? '' : 'dimc'}">${p.site ? '' : esc(p.du || '—')}</td><td class="dimc">${p.at ? esc(when(p.at)) : ''}</td></tr>`; }).join('')
+        <td class="${p.dn ? '' : 'dimc'}">${p.site ? `<span class="m">${p.hb ? 'Added by ' + esc(p.hb) : 'Added on the site'}</span>` : esc(p.dn || '—')}</td><td class="${p.du ? '' : 'dimc'}">${p.site ? '' : esc(p.du || '—')}</td><td class="dimc">${p.at ? esc(when(p.at)) : ''}</td></tr>`; }).join('')
       || `<tr><td colspan="${6 + qs.length}" class="dimc">Nobody matches.</td></tr>`;
   }
   $('plq').oninput = drawPl;

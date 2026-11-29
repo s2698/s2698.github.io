@@ -15,8 +15,9 @@
 </style>
 <script>
 if (location.hash === '#kartz') location.replace('kartz.html');
-addEventListener('hashchange', () => { if (location.hash === '#signups') location.replace('signups.html'); });
+addEventListener('hashchange', () => { if (location.hash === '#signups') location.replace('signups.html'); if (location.hash === '#addplayers') location.replace('addplayers.html'); });
 if (location.hash === '#signups') location.replace('signups.html');
+if (location.hash === '#addplayers') location.replace('addplayers.html');
 try { const s = JSON.parse(localStorage.getItem('site.settings')); if (!(s && s.cards && s.cards.ma && s.home && s.home.cards && s.home.cards.length)) throw 0; }
 catch { document.documentElement.classList.add('homewait'); setTimeout(() => document.documentElement.classList.remove('homewait'), 4000); }
 document.documentElement.classList.toggle('evonly', location.hash === '#events');
