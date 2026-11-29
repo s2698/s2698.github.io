@@ -351,7 +351,7 @@ select.ddn{display:none!important}
   <p class="m" id="pln" style="margin:8px 0"></p>
   <div class="plwrap"><table class="pltab"><thead id="plh"></thead><tbody id="plb"></tbody></table></div>
 </div></div>
-<div class="dlg" id="dlg" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt"></h3><p id="dlgp"></p><input type="text" id="dlgi" maxlength="60" hidden><label class="ck dlgck" id="dlgc" hidden><input type="checkbox" id="dlgcb" checked> <span id="dlgcl"></span></label><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" id="dlgno">Cancel</button><button type="button" class="pri" id="dlgok">OK</button></div></div></div>
+<div class="dlg" id="dlg" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt"></h3><p id="dlgp"></p><label class="ck dlgck" id="dlgc" hidden><input type="checkbox" id="dlgcb" checked> <span id="dlgcl"></span></label><input type="text" id="dlgi" maxlength="90" hidden><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" id="dlgno">Cancel</button><button type="button" class="pri" id="dlgok">OK</button></div></div></div>
 <script>
 (function () {
   const API = location.hostname.endsWith('.workers.dev') ? '/api' : 'https://data-collection.jk06nm04.workers.dev/api';
@@ -399,9 +399,10 @@ select.ddn{display:none!important}
       $('dlgok').textContent = ok; $('dlgok').classList.toggle('bad', danger);
       i.hidden = input == null; if (input != null) i.value = input;
       $('dlgc').hidden = check == null; if (check != null) { $('dlgcl').textContent = check; $('dlgcb').checked = true; }
+      i.disabled = false; $('dlgcb').onchange = () => { if (input != null && check != null) i.disabled = !$('dlgcb').checked; };
       d.hidden = false; (input != null ? i : $('dlgok')).focus();
       const end = v => { d.hidden = true; $('dlgok').onclick = $('dlgno').onclick = d.onclick = i.onkeydown = document.onkeydown = null; done(v); };
-      $('dlgok').onclick = () => end(input != null ? i.value.trim() || null : check != null ? { checked: $('dlgcb').checked } : true);
+      $('dlgok').onclick = () => end(input != null && check != null ? { checked: $('dlgcb').checked, value: i.value.trim() } : input != null ? i.value.trim() || null : check != null ? { checked: $('dlgcb').checked } : true);
       $('dlgno').onclick = () => end(input != null ? null : false);
       d.onclick = e => { if (e.target === d) $('dlgno').onclick(); };
       i.onkeydown = e => { if (e.key === 'Enter') $('dlgok').onclick(); };
@@ -538,10 +539,10 @@ select.ddn{display:none!important}
     const tally = ALLY.map(a => `<span class="t${a}">${a} ${e.counts[a] || 0}${e.cap ? ' / ' + e.cap : ''}</span>`).join('');
     const meta = [e.start ? 'Starts ' + when(e.start) : '', e.closes ? (e.shut && !e.closed ? 'Closed ' : 'Closes ') + when(e.closes) : '', e.chans.map(chName).join(', '), e.list.filter(p => !p.w).length + ' replied'].filter(Boolean).join(' · ');
     const btn = (k, label, cls = '') => `<button type="button" class="sm ${cls}" data-${k}="${esc(e.id)}">${label}</button>`;
-    return `<div class="card ev${edits.has(e.id) && !hist ? ' editing' : ''}" style="border-top:4px solid ${hex(e.color)}"><div class="evh"><div class="t"><h3>${esc(e.title)}</h3><div class="m">${esc(meta)}</div>${e.sheet && !hist ? `<div class="m sht${e.sheet.err ? ' bad' : ''}"><a href="${esc(e.sheet.url)}" target="_blank" rel="noopener">Google Sheet</a> · ${e.sheet.err ? esc(e.sheet.err) : e.sheet.at ? 'updated ' + esc(when(e.sheet.at)) : 'waiting for the first sign-up'}</div>` : ''}</div>
+    return `<div class="card ev${edits.has(e.id) && !hist ? ' editing' : ''}" style="border-top:4px solid ${hex(e.color)}"><div class="evh"><div class="t"><h3>${esc(e.title)}</h3><div class="m">${esc(meta)}</div>${e.sheet && !hist ? `<div class="m sht${e.sheet.err ? ' bad' : ''}"><a href="${esc(e.sheet.url)}" target="_blank" rel="noopener">Google Sheet</a> · ${e.sheet.err ? esc(e.sheet.err) : e.sheet.wait ? `waiting: the tab still has “${esc(e.sheet.wait)}”. Clear the sheet tab to start` : e.sheet.at ? 'updated ' + esc(when(e.sheet.at)) : 'waiting for the first sign-up'}</div>` : ''}</div>
       ${e.repeat && !hist ? `<span class="pill rep">↻ ${e.repeat === '2w' ? 'Every 2 weeks' : 'Every week'}</span>` : ''}${e.remind && e.start && !hist ? `<span class="pill rep">🔔 ${e.remind >= 60 ? e.remind / 60 + ' h' : e.remind + ' min'} before</span>` : ''}<span class="pill${e.shut ? ' off' : ''}">${hist ? 'Done' : e.shut ? 'Closed' : 'Open'}</span></div>
       <div class="tally">${tally}</div>${!hist && edits.has(e.id) ? editor(e) : `<div class="opts">${cols}</div>`}
-      <div class="evf">${btn('plist', 'Players &amp; activity')}${hist ? btn('again', 'Post again') + btn('csv', 'Download CSV') + btn('copy', 'Copy as text') + btn('del', 'Delete', 'danger')
+      <div class="evf">${btn('plist', 'Players &amp; activity')}${hist ? btn('again', 'Post again') + btn('csv', 'Download CSV') + btn('copy', 'Copy as text') + (e.sheet ? btn('sclear', 'Clear sheet tab', 'danger') : '') + btn('del', 'Delete', 'danger')
         : btn('edit', 'Edit post') + btn('people', edits.has(e.id) ? 'Done editing' : 'Edit players', edits.has(e.id) ? 'pri' : '') + btn('csv', 'Download CSV') + btn('copy', 'Copy as text') + (e.shut ? '' : btn('close', 'Close now')) + (e.sheet ? btn('sclear', 'Clear sheet tab', 'danger') : '') + btn('del', 'Delete', 'danger')}</div></div>`;
   }
   function drawEvents() {
@@ -614,12 +615,15 @@ select.ddn{display:none!important}
       const nb = document.querySelector(`[data-addname="${CSS.escape(id)}"]`); if (nb) nb.focus();
     }
     if (d.sclear) {
+      const same = EV.filter(x => x.sheet && x.sheet.url === ev.sheet.url).sort((x, y) => (x.at || 0) - (y.at || 0)), owner = same[0] || ev, has = !!owner.shut && owner.sheet.rows > 0;
       const prev = EV.filter(x => x.id !== ev.id && x.sheet && x.sheet.url === ev.sheet.url).sort((x, y) => (y.start || y.at || 0) - (x.start || x.at || 0))[0];
+      const named = has ? owner : prev, next = has ? same.find(x => x !== owner) : ev;
       const day = t => new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).replace(',', '');
-      const a = await ask({ title: 'Clear the sheet tab?', text: `This deletes every row below the header in the linked tab, including Final Team. Then this event's sign-ups (${ev.list.length}) are written from row 2.${prev ? ` “${prev.title}” stops writing to this tab.` : ''}`, ok: 'Clear tab', danger: true, check: `Save a copy first, named “${day(prev ? prev.start || prev.at : Date.now())}”${ev.sheet.extra ? `, with ${ev.sheet.extra}` : ''}` });
+      const then = has ? `“${owner.title}” stops writing to this tab. ` + (next ? `Then “${next.title}”'s sign-ups (${next.list.length}) are written from row 2.` : 'The tab stays empty until a new event is linked to it.') : `Then this event's sign-ups (${ev.list.length}) are written from row 2.${prev ? ` “${prev.title}” stops writing to this tab.` : ''}`;
+      const a = await ask({ title: 'Clear the sheet tab?', text: `This deletes every row below the header in the linked tab, including Final Team. ${then}`, ok: 'Clear tab', danger: true, check: `Save a copy first${ev.sheet.extra ? ` (with ${ev.sheet.extra})` : ''}, named:`, input: day(named ? named.start || named.at : Date.now()) });
       if (!a) return;
       b.disabled = true;
-      try { const r = await call('su-sheet-clear', { id, keep: a.checked }); toast(r.copy ? `Saved “${r.copy}” and cleared the tab` : 'Cleared the tab'); load(); } catch (x) { toast(x.message); } finally { b.disabled = false; }
+      try { const r = await call('su-sheet-clear', { id, keep: a.checked, name: a.value }); toast(r.copy ? `Saved “${r.copy}” and cleared the tab` : 'Cleared the tab'); load(); } catch (x) { toast(x.message); } finally { b.disabled = false; }
       return;
     }
     if (d.close) { b.disabled = true; try { await call('su-close', { id }); toast('Sign-ups closed'); load(); } catch (x) { toast(x.message); b.disabled = false; } }
