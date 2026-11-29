@@ -288,7 +288,7 @@ select.ddn{display:none!important}
             <div class="sec">Google Sheet</div>
             <label class="full">Tab link <small>optional · fills that tab live as people sign up. Open the tab and copy its address.</small><input type="url" id="f-sheet" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…"></label>
             <div class="full form" id="sheetmore" hidden style="padding:0">
-              <label>Column for the pick and “Cancelled” <small>empty = the first follow-up's column</small><input id="f-sheetpick" maxlength="120" placeholder="e.g. Titan Sign Up"></label>
+              <label>Column for the pick <small>empty = the first follow-up's column</small><input id="f-sheetpick" maxlength="120" placeholder="e.g. Titan Sign Up"></label>
               <label>Dated copy adds columns <small>when you clear the tab, separated by commas</small><input id="f-sheetextra" maxlength="200" placeholder="Attendance, Comment"></label>
               <div id="sheetopts" class="fl"></div>
             </div>
@@ -574,7 +574,7 @@ select.ddn{display:none!important}
   }
   async function roster() {
     if (ROSTER) return;
-    try { ROSTER = (await call('su-roster')).roster; $('rosterlist').innerHTML = ROSTER.map(([n, a]) => `<option value="${esc(n)} · ${esc(a)}">`).join(''); } catch {}
+    try { ROSTER = (await call('su-roster')).roster; $('rosterlist').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); } catch {}
   }
   async function player(id, body, done) {
     try { const r = await call('su-player', { id, ...body }); EV = EV.map(e => e.id === id ? r.event : e); drawEvents(); toast(done); }
@@ -600,7 +600,7 @@ select.ddn{display:none!important}
     }
     if (d.add) {
       const box = document.querySelector(`[data-addname="${CSS.escape(id)}"]`), v = box.value.trim(), opt = Number(document.querySelector(`[data-addopt="${CSS.escape(id)}"]`).value);
-      const hit = ROSTER && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.filter(([n]) => n.toLowerCase() === v.toLowerCase()).at(0));
+      const hit = ROSTER && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n, , k]) => fold(n) === fold(v) || (k && fold(k) === fold(v))));
       if (!hit) return toast('Pick a name from the list');
       if (ev.list.some(x => x.s === hit[2])) return toast(`${hit[0]} is already signed up. Use Move to or Answers on their row.`);
       const o = ev.opts[opt], qbox = document.querySelector(`[data-addq="${CSS.escape(id)}"]`);
@@ -633,7 +633,7 @@ select.ddn{display:none!important}
     if (b.dataset.mt) return matchTo(b.dataset.from, b.dataset.mt, b.textContent.trim(), b);
     if (b.dataset.mgo) {
       const v = document.querySelector(`[data-mq="${CSS.escape(b.dataset.mgo)}"]`).value.trim();
-      const hit = ROSTER && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n]) => n.toLowerCase() === v.toLowerCase()));
+      const hit = ROSTER && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n, , k]) => fold(n) === fold(v) || (k && fold(k) === fold(v))));
       if (!hit) return toast('Pick a name from the list');
       matchTo(b.dataset.mgo, hit[2], hit[0], b);
     }
@@ -869,9 +869,10 @@ select.ddn{display:none!important}
     const fold = v => String(v || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
     const choose = k => { inp.value = shown[k]; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.focus(); close(); };
     const show = () => {
-      const q = fold(inp.value), all = src ? [...src.options].map(o => o.value) : [];
+      const q = fold(inp.value), opts = src ? [...src.options] : [], alt = new Map(opts.map(o => [o.value, fold(o.dataset.s)])), all = opts.map(o => o.value);
       if (!q) { if (owner === inp) close(); return; }
-      shown = all.filter(v => fold(v).includes(q)).sort((x, y) => fold(x).indexOf(q) - fold(y).indexOf(q)).slice(0, 40);
+      const at = v => { const i = fold(v).indexOf(q); return i >= 0 ? i : alt.get(v).indexOf(q); };
+      shown = all.filter(v => at(v) >= 0).sort((x, y) => at(x) - at(y)).slice(0, 40);
       if (shown.length === 1 && shown[0] === inp.value) { if (owner === inp) close(); return; }
       open(inp, shown.map(t => ({ text: t })), choose, -1);
     };

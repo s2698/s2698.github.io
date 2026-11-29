@@ -134,7 +134,7 @@ select.ddn{display:none!important}
   const when = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const rel = t => { const h = (t - Date.now()) / 36e5; return h <= 0 ? 'closed' : h >= 36 ? `closes in ${Math.round(h / 24)} days` : h >= 1 ? `closes in ${Math.round(h)} h` : `closes in ${Math.max(1, Math.round(h * 60))} min`; };
   let EV = [], ROSTER = [], cur = get('ap:ev'), me = get('ap:who'), fresh = '', opt = 0, doneT;
-  const pickName = () => { const v = $('nm').value.trim(); return ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n]) => n.toLowerCase() === v.toLowerCase()); };
+  const pickName = () => { const v = $('nm').value.trim(); return ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n, , k]) => fold(n) === fold(v) || (k && fold(k) === fold(v))); };
   function label() { const e = ev(), o = e && e.opts[opt], h = pickName(); $('add').textContent = o ? `Add ${h ? h[0] : 'player'} as ${(o.emoji ? o.emoji + ' ' : '') + o.label}` : 'Add'; }
   function done(ok, title, sub) {
     const d = $('done'); d.className = 'done' + (ok ? '' : ' bad'); d.innerHTML = `<span class="ic">${ok ? '✅' : '⚠️'}</span><div><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`; d.hidden = false;
@@ -184,7 +184,7 @@ select.ddn{display:none!important}
       draw();
     } catch (x) { toast(x.message); }
   }
-  async function roster() { try { ROSTER = (await call('h-roster')).roster; $('ros').innerHTML = ROSTER.map(([n, a]) => `<option value="${esc(n)} · ${esc(a)}">`).join(''); } catch {} }
+  async function roster() { try { ROSTER = (await call('h-roster')).roster; $('ros').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); } catch {} }
   function askName(first) {
     $('ask').hidden = false; $('askno').hidden = first; $('who').value = me; $('who').focus();
     const ok = () => { const v = $('who').value.trim(); if (!v) return $('who').focus(); me = v; set('ap:who', v); $('ask').hidden = true; start(); };
@@ -294,9 +294,10 @@ select.ddn{display:none!important}
     const fold = v => String(v || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
     const choose = k => { inp.value = shown[k]; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.focus(); close(); };
     const show = () => {
-      const q = fold(inp.value), all = src ? [...src.options].map(o => o.value) : [];
+      const q = fold(inp.value), opts = src ? [...src.options] : [], alt = new Map(opts.map(o => [o.value, fold(o.dataset.s)])), all = opts.map(o => o.value);
       if (!q) { if (owner === inp) close(); return; }
-      shown = all.filter(v => fold(v).includes(q)).sort((x, y) => fold(x).indexOf(q) - fold(y).indexOf(q)).slice(0, 40);
+      const at = v => { const i = fold(v).indexOf(q); return i >= 0 ? i : alt.get(v).indexOf(q); };
+      shown = all.filter(v => at(v) >= 0).sort((x, y) => at(x) - at(y)).slice(0, 40);
       if (shown.length === 1 && shown[0] === inp.value) { if (owner === inp) close(); return; }
       open(inp, shown.map(t => ({ text: t })), choose, -1);
     };
