@@ -66,7 +66,13 @@ button:disabled{opacity:.55;cursor:default}
 .ck input{width:auto;margin:0}.ck:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 .tag{font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;flex:none}
 .t698S{background:var(--sB);color:var(--sF)}.t698N{background:var(--nB);color:var(--nF)}.t698W{background:var(--wB);color:var(--wF)}.t698C{background:var(--cB);color:var(--cF)}
-.og h4{margin:14px 0 4px;font-size:14px;display:flex;justify-content:space-between;gap:8px}.og h4 span{color:var(--dim)}
+.og{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--head)}
+.og summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:14.5px;user-select:none}
+.og summary::-webkit-details-marker{display:none}
+.og summary::before{content:'';width:8px;height:8px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+.og[open] summary::before{transform:rotate(45deg)}
+.og .gl{flex:1;min-width:0}.og .gc{color:var(--dim);font-weight:600;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.og .gb{padding:0 10px 10px}.og .pr{background:var(--card)}
 .pr{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-top:6px;flex-wrap:wrap}
 .pr.wl{border-style:dashed}
 .pr .n{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
@@ -104,7 +110,7 @@ select.ddn{display:none!important}
 <div class="band"><div class="in">
   <a class="homelink" href="./">← Home</a><button type="button" class="me" id="me" hidden></button>
   <h1>Add players</h1>
-  <p>Add or remove players on open Discord sign-ups. Every change is logged with your name.</p>
+  <p>Add players to open Discord sign-ups. Every add is logged with your name.</p>
 </div></div>
 <div class="wrap" id="main" hidden>
   <div class="card"><div class="row"><h2 class="grow">Event</h2><button type="button" class="sm" id="refresh">Refresh</button></div><div class="m">Open sign-ups only.</div><div class="evs" id="evs"></div></div>
@@ -117,7 +123,7 @@ select.ddn{display:none!important}
       <div id="done" hidden></div>
       <p class="m" style="margin:10px 0 0;text-align:center">The Discord post and the sheet update straight away.</p></div>
     <div class="card"><h2>Signed up</h2><div class="tools"><input type="search" id="pq" placeholder="Find a signed-up player…"><span class="m" id="cnt"></span></div><div id="list"></div></div>
-    <div class="card"><h2>Log</h2><div class="m">Adds and removes made on this page.</div><ul class="log" id="log"></ul></div>
+    <div class="card"><h2>Log</h2><div class="m">Players added on this page.</div><ul class="log" id="log"></ul></div>
   </div>
 </div>
 <datalist id="ros"></datalist>
@@ -133,7 +139,7 @@ select.ddn{display:none!important}
   const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const when = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const rel = t => { const h = (t - Date.now()) / 36e5; return h <= 0 ? 'closed' : h >= 36 ? `closes in ${Math.round(h / 24)} days` : h >= 1 ? `closes in ${Math.round(h)} h` : `closes in ${Math.max(1, Math.round(h * 60))} min`; };
-  let EV = [], ROSTER = [], cur = get('ap:ev'), me = get('ap:who'), fresh = '', opt = 0, doneT;
+  let EV = [], ROSTER = [], openG = new Set(), cur = get('ap:ev'), me = get('ap:who'), fresh = '', opt = 0, doneT;
   const pickName = () => { const v = $('nm').value.trim(); return ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n, , k]) => fold(n) === fold(v) || (k && fold(k) === fold(v))); };
   function label() { const e = ev(), o = e && e.opts[opt], h = pickName(); $('add').textContent = o ? `Add ${h ? h[0] : 'player'} as ${(o.emoji ? o.emoji + ' ' : '') + o.label}` : 'Add'; }
   function done(ok, title, sub) {
@@ -166,10 +172,12 @@ select.ddn{display:none!important}
     $('list').innerHTML = e.opts.map((o, i) => {
       const ps = e.list.filter(p => p.o === i && (!q || fold(p.n).includes(q))).sort((a, b) => a.w - b.w || a.n.localeCompare(b.n));
       if (q && !ps.length) return '';
-      return `<div class="og"><h4>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}<span>${e.list.filter(p => p.o === i && !p.w).length}</span></h4>${ps.map(p => {
+      const wl = e.list.filter(p => p.o === i && p.w).length, on = q || openG.has(e.id + ':' + i) || ps.some(p => p.s === fresh);
+      if (ps.some(p => p.s === fresh)) openG.add(e.id + ':' + i);
+      return `<details class="og" data-g="${i}"${on ? ' open' : ''}><summary><span class="gl">${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</span><span class="gc">${e.list.filter(p => p.o === i && !p.w).length}${wl ? ` · ${wl} waiting` : ''}</span></summary><div class="gb">${ps.map(p => {
         const ans = (o.qs || []).map((qq, j) => ((p.ans || [])[j] || []).map(k => qq.choices[k]).filter(Boolean).join(', ')).filter(Boolean).join(' · ');
-        return `<div class="pr${p.w ? ' wl' : ''}${p.s === fresh ? ' new' : ''}"><span class="n" title="${esc(p.n)}">${esc(p.n)}</span>${p.a ? `<i class="tag t${esc(p.a)}">${esc(p.a)}</i>` : ''}<span class="a">${esc(ans)}${p.w ? ' (waitlist)' : ''}</span><span class="by">${p.by ? 'added by ' + esc(p.by) : 'via Discord'}</span><button type="button" class="sm danger" data-rm="${esc(p.s)}" data-n="${esc(p.n)}">Remove</button></div>`;
-      }).join('') || '<p class="m">Nobody yet</p>'}</div>`;
+        return `<div class="pr${p.w ? ' wl' : ''}${p.s === fresh ? ' new' : ''}"><span class="n" title="${esc(p.n)}">${esc(p.n)}</span>${p.a ? `<i class="tag t${esc(p.a)}">${esc(p.a)}</i>` : ''}<span class="a">${esc(ans)}${p.w ? ' (waitlist)' : ''}</span><span class="by">${p.by ? 'added by ' + esc(p.by) : 'via Discord'}</span></div>`;
+      }).join('') || '<p class="m">Nobody yet</p>'}</div></details>`;
     }).join('') || '<p class="m">Nobody matches.</p>';
     fresh = '';
   }
@@ -198,6 +206,7 @@ select.ddn{display:none!important}
   $('ops').onchange = e => { opt = Number(e.target.value) || 0; qs(); label(); };
   $('nm').addEventListener('input', label); $('nm').addEventListener('change', label);
   $('pq').oninput = list;
+  $('list').addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.og') || $('pq').value.trim()) return; const k = cur + ':' + d.dataset.g; d.open ? openG.add(k) : openG.delete(k); }, true);
   $('add').onclick = async () => {
     const e = ev(), hit = pickName();
     if (!hit) return done(false, 'Pick a name from the list', 'Type part of their name, then choose them from the suggestions.');
@@ -213,16 +222,7 @@ select.ddn{display:none!important}
       done(true, `${hit[0]} (${hit[1]}) added as ${(o.emoji ? o.emoji + ' ' : '') + o.label}`, `${e.title}${picks ? ' · ' + picks : ''}`); $('nm').focus();
     } catch (x) { done(false, 'Could not add them', x.message); } finally { $('add').disabled = false; label(); }
   };
-  $('list').onclick = e => {
-    const b = e.target.closest('[data-rm]'); if (!b) return;
-    const ev0 = ev(); $('ct').textContent = `Remove ${b.dataset.n}?`; $('cp').textContent = `They come off “${ev0.title}” and the Discord post.`; $('conf').hidden = false;
-    $('cn').onclick = () => { $('conf').hidden = true; };
-    $('cy').onclick = async () => {
-      $('cy').disabled = true;
-      try { const r = await call('h-remove', { id: ev0.id, search: b.dataset.rm }); EV = EV.map(x => x.id === ev0.id ? r.event : x); draw(); toast(`Removed ${b.dataset.n}`); }
-      catch (x) { toast(x.message); } finally { $('cy').disabled = false; $('conf').hidden = true; }
-    };
-  };
+
   addEventListener('keydown', e => { if (e.key === 'Escape') { $('conf').hidden = true; if (me) $('ask').hidden = true; } });
   addEventListener('visibilitychange', () => { if (!document.hidden && me) load(); });
   if (me) start(); else askName(true);
