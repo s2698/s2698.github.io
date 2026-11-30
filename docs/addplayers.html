@@ -56,7 +56,7 @@ button:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.themebtn,.thm,.tabs *,.pltabs *,.ddm *
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h2{margin:0 0 4px;font-size:16px}
 .m{color:var(--dim);font-size:13px}
-.me{float:right;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px}
+.me{float:right;height:34px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px}
 .evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
 .evs button{justify-content:flex-start;text-align:left;padding:12px 14px;min-height:56px;gap:10px}
 .evs button .t{flex:1;min-width:0}
@@ -161,7 +161,7 @@ select.ddn{display:none!important}
   const when = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const rel = t => { const h = (t - Date.now()) / 36e5; return h <= 0 ? 'closed' : h >= 36 ? `closes in ${Math.round(h / 24)} days` : h >= 1 ? `closes in ${Math.round(h)} h` : `closes in ${Math.max(1, Math.round(h * 60))} min`; };
   let EV = [], ROSTER = [], openG = new Set(), cur = get('ap:ev'), me = get('ap:who'), fresh = '', opt = 0, doneT;
-  const pickName = () => { const v = $('nm').value.trim(); return ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n, , k]) => fold(n) === fold(v) || (k && fold(k) === fold(v))); };
+  const pickName = () => { const v = $('nm').value.trim(), f = fold(v); if (!v) return; return ROSTER.find(([n, a]) => `${n} · ${a}` === v) || (f ? ROSTER.find(([n, , k]) => fold(n) === f || (k && fold(k) === f)) : ROSTER.find(([n]) => n === v)); };
   function label() { const e = ev(), o = e && e.opts[opt], h = pickName(); $('add').textContent = o ? `Add ${h ? h[0] : 'player'} as ${(o.emoji ? o.emoji + ' ' : '') + o.label}` : 'Add'; }
   function done(ok, title, sub) {
     const d = $('done'); d.className = 'done' + (ok ? '' : ' bad'); d.innerHTML = `<span class="ic">${ok ? '✅' : '⚠️'}</span><div><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`; d.hidden = false;

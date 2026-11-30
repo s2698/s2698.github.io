@@ -665,7 +665,7 @@ select.ddn{display:none!important}
     }
     if (d.add) {
       const box = document.querySelector(`[data-addname="${CSS.escape(id)}"]`), v = box.value.trim(), opt = Number(document.querySelector(`[data-addopt="${CSS.escape(id)}"]`).value);
-      const hit = ROSTER && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n, , k]) => fold(n) === fold(v) || (k && fold(k) === fold(v))));
+      const fv = fold(v), hit = ROSTER && v && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || (fv ? ROSTER.find(([n, , k]) => fold(n) === fv || (k && fold(k) === fv)) : ROSTER.find(([n]) => n === v)));
       if (!hit) return toast('Pick a name from the list');
       if (ev.list.some(x => x.s === hit[2])) return toast(`${hit[0]} is already signed up. Use Move to or Answers on their row.`);
       const o = ev.opts[opt], qbox = document.querySelector(`[data-addq="${CSS.escape(id)}"]`);
@@ -701,7 +701,7 @@ select.ddn{display:none!important}
     if (b.dataset.mt) return matchTo(b.dataset.from, b.dataset.mt, b.textContent.trim(), b);
     if (b.dataset.mgo) {
       const v = document.querySelector(`[data-mq="${CSS.escape(b.dataset.mgo)}"]`).value.trim();
-      const hit = ROSTER && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || ROSTER.find(([n, , k]) => fold(n) === fold(v) || (k && fold(k) === fold(v))));
+      const fv = fold(v), hit = ROSTER && v && (ROSTER.find(([n, a]) => `${n} · ${a}` === v) || (fv ? ROSTER.find(([n, , k]) => fold(n) === fv || (k && fold(k) === fv)) : ROSTER.find(([n]) => n === v)));
       if (!hit) return toast('Pick a name from the list');
       matchTo(b.dataset.mgo, hit[2], hit[0], b);
     }
