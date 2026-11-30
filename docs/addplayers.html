@@ -260,7 +260,7 @@ select.ddn{display:none!important}
     const nar = owner.tagName === 'INPUT'; menu.style.minWidth = (nar ? Math.min(r.width, 240) : w) + 'px'; menu.style.maxWidth = Math.min(nar ? 320 : 420, innerWidth - 16) + 'px';
     menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px';
     const h = Math.min(menu.scrollHeight, 280);
-    if (nar) { menu.style.bottom = ''; menu.style.top = (r.bottom + 4) + 'px'; menu.style.maxHeight = Math.max(160, Math.min(280, room)) + 'px'; return; }
+    if (nar) { menu.style.bottom = ''; menu.style.top = (r.bottom + 4) + 'px'; menu.style.maxHeight = Math.max(120, Math.min(280, room)) + 'px'; return; }
     if (room < h && r.top > room) { menu.style.top = ''; menu.style.bottom = (vh - r.top + 4) + 'px'; }
     else { menu.style.bottom = ''; menu.style.top = (r.bottom + 4) + 'px'; }
   }
@@ -277,7 +277,7 @@ select.ddn{display:none!important}
     items.forEach((b, k) => { b.firstChild.textContent = list[k].text; });
     menu.addEventListener('mousedown', e => e.preventDefault());
     menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const f = pick, k = +b.dataset.k; close(); f(k); });
-    document.body.appendChild(menu); if (el.tagName === 'INPUT') { const room = innerHeight - el.getBoundingClientRect().bottom - 12, need = Math.min(menu.scrollHeight, 280); if (room < need) scrollBy(0, need - room); } place(); mark(sel >= 0 ? sel : -1);
+    document.body.appendChild(menu); place(); mark(sel >= 0 ? sel : -1);
   }
   function key(e, count, choose) {
     if (!menu) return false;
