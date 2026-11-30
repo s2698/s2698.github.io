@@ -26,8 +26,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Selawik,syste
 input,textarea,select{font:inherit;font-size:14px;color:var(--ink);background:var(--head);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
 button{font:inherit;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 15px;border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line));background:var(--head);color:var(--ink);border-radius:10px;cursor:pointer;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent);transition:background .12s,border-color .12s,transform .06s;-webkit-tap-highlight-color:transparent}
-button:not(:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *)):not(:disabled):hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
-button:not(:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *)):not(:disabled):active{transform:translateY(1px);box-shadow:none}
+button:not(:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.themebtn,.thm,.tabs *,.pltabs *,.ddm *)):not(:disabled):hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+button:not(:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.themebtn,.thm,.tabs *,.pltabs *,.ddm *)):not(:disabled):active{transform:translateY(1px);box-shadow:none}
 button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
 button svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 button.sm{min-height:36px;padding:6px 12px;font-size:13px}
@@ -37,8 +37,14 @@ button.soft{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-colo
 button.danger{background:color-mix(in srgb,var(--bad) 9%,var(--card));border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad)}
 button.danger:not(:disabled):hover{background:color-mix(in srgb,var(--bad) 16%,var(--card));border-color:var(--bad)}
 button.big{min-height:46px;font-size:15px;padding:10px 20px}
+button.themebtn.bandth{float:right;width:34px;height:34px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;margin-left:8px}
+button.themebtn.bandth svg{width:18px;height:18px}
+.thmenu{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.thmenu .thm{justify-content:flex-start;border:0;background:none;font-weight:400;font-size:14px;padding:8px 10px;border-radius:8px}
+.thmenu .thm:hover{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.thmenu .thm.on{font-weight:700}
 button:disabled{opacity:.55;cursor:default}
-button:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *){min-height:0;box-shadow:none;transition:none}
+button:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.themebtn,.thm,.tabs *,.pltabs *,.ddm *){min-height:0;box-shadow:none;transition:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 .homelink{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:4px 12px 4px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;
@@ -120,7 +126,7 @@ select.ddn{display:none!important}
 </head>
 <body>
 <div class="band"><div class="in">
-  <a class="homelink" href="./">← Home</a><button type="button" class="me" id="me" hidden></button>
+  <a class="homelink" href="./">← Home</a><button type="button" class="themebtn bandth" id="theme"></button><button type="button" class="me" id="me" hidden></button>
   <h1>Add players</h1>
   <p>Add players to open Discord sign-ups. Every add is logged with your name.</p>
 </div></div>
@@ -332,6 +338,7 @@ select.ddn{display:none!important}
     if (owner && !owner.isConnected) close();
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'selected'] });
 })();
+  if (window.Theme) Theme.mount(document.getElementById('theme'));
 </script>
 </body>
 </html>
