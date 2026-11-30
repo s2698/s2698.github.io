@@ -210,6 +210,16 @@ a.btn.pri{background:var(--acc);color:#fff}
 .pltab td.dimc{color:var(--dim)}
 .pltab tr.wl td{opacity:.7}
 .dlgck{margin-top:12px;white-space:normal}.dlgck input{margin:0}
+.trole{border-top:1px solid var(--line);padding:14px 16px}
+.trole .trh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.trole .trh b{font-size:14px}
+.trole .tl{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--dim)}
+.trole .tl.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card));border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.trole .tl.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);white-space:normal}
+.trole .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.trole .rc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--head)}
+.trole .rc b{display:block;font-size:13px}.trole .rc span{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.trole .rc small{color:var(--dim)}
+.trole details{margin-top:10px;font-size:13px}.trole summary{cursor:pointer;font-weight:700;color:var(--bad)}.trole details ul{margin:6px 0 0;padding-left:18px}
+.trole .rl{margin-top:10px;font-size:13px}.trole .rl div{padding:3px 0;border-top:1px solid var(--line)}.trole .rl div:first-child{border-top:0}.trole .rl i{font-style:normal;color:var(--dim);margin-right:6px}
 .sht a{color:var(--acc)}.sht.bad{color:var(--bad)}
 .qcol{margin:-2px 0 8px}
 .pltabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
@@ -328,10 +338,10 @@ select.ddn{display:none!important}
           <li>Pick the server and press <b>Continue</b>, then <b>Authorise</b>. The permissions are already ticked.</li>
           <li>Come back here and press <b>Load from Discord</b> below.</li>
         </ol>
-        <div class="row"><a class="btn pri" id="invite" href="https://discord.com/oauth2/authorize?client_id=1574856506199908442&scope=bot%20applications.commands&permissions=216064" target="_blank" rel="noopener">Add the bot to a server</a><span class="m" id="botin"></span></div>
+        <div class="row"><a class="btn pri" id="invite" href="https://discord.com/oauth2/authorize?client_id=1574856506199908442&scope=bot%20applications.commands&permissions=268651520" target="_blank" rel="noopener">Add the bot to a server</a><span class="m" id="botin"></span></div>
         <details class="perms"><summary>What the bot can do</summary><ul>
           <li>See channels and read the history of the ones it posts in</li><li>Send messages with embeds (the sign-up posts)</li>
-          <li>Mention roles and @everyone, only when you tick them on New event</li><li>Add the /signups and /mysignups commands</li></ul>
+          <li>Mention roles and @everyone, only when you tick them on New event</li><li>Add the /signups and /mysignups commands</li><li>Give and take the TC team roles, from Final Team in the linked sheet</li></ul>
           <p class="m" style="margin:6px 0 0">It can't kick, ban, delete other people's messages or change server settings.</p></details>
       </div>
       <div class="card">
@@ -364,7 +374,7 @@ select.ddn{display:none!important}
   <p class="m" id="pln" style="margin:8px 0"></p>
   <div class="plwrap"><table class="pltab"><thead id="plh"></thead><tbody id="plb"></tbody></table></div>
 </div></div>
-<div class="dlg" id="dlg" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt"></h3><p id="dlgp"></p><label class="ck dlgck" id="dlgc" hidden><input type="checkbox" id="dlgcb" checked> <span id="dlgcl"></span></label><input type="text" id="dlgi" maxlength="90" hidden><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="big" id="dlgno">Cancel</button><button type="button" class="pri big" id="dlgok">OK</button></div></div></div>
+<div class="dlg" id="dlg" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt"></h3><p id="dlgp"></p><label class="ck dlgck" id="dlgc" hidden><input type="checkbox" id="dlgcb" checked> <span id="dlgcl"></span></label><input type="text" id="dlgi" maxlength="90" hidden><label class="ck dlgck" id="dlgc2" hidden><input type="checkbox" id="dlgcb2" checked> <span id="dlgcl2"></span></label><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="big" id="dlgno">Cancel</button><button type="button" class="pri big" id="dlgok">OK</button></div></div></div>
 <script>
 (function () {
   const API = location.hostname.endsWith('.workers.dev') ? '/api' : 'https://data-collection.jk06nm04.workers.dev/api';
@@ -408,17 +418,18 @@ select.ddn{display:none!important}
     try { const r = await call('su-match', { from, to }); toast(r.sheet === true ? `Matched to ${label}` : `Matched to ${label}, but the roster sheet wasn't updated: ${r.sheet}`); await load(); } catch (x) { toast(x.message); if (b) b.disabled = false; }
   }
   const past = e => e.shut && (!e.start || e.start + 6 * 3600e3 < Date.now());
-  function ask({ title, text = '', ok = 'OK', danger = false, input = null, check = null }) {
+  function ask({ title, text = '', ok = 'OK', danger = false, input = null, check = null, check2 = null }) {
     return new Promise(done => {
       const d = $('dlg'), i = $('dlgi');
       $('dlgt').textContent = title; $('dlgp').textContent = text; $('dlgp').hidden = !text;
       $('dlgok').textContent = ok; $('dlgok').classList.toggle('bad', danger);
       i.hidden = input == null; if (input != null) i.value = input;
       $('dlgc').hidden = check == null; if (check != null) { $('dlgcl').textContent = check; $('dlgcb').checked = true; }
+      $('dlgc2').hidden = check2 == null; if (check2 != null) { $('dlgcl2').textContent = check2; $('dlgcb2').checked = true; }
       i.disabled = false; $('dlgcb').onchange = () => { if (input != null && check != null) i.disabled = !$('dlgcb').checked; };
       d.hidden = false; (input != null ? i : $('dlgok')).focus();
       const end = v => { d.hidden = true; $('dlgok').onclick = $('dlgno').onclick = d.onclick = i.onkeydown = document.onkeydown = null; done(v); };
-      $('dlgok').onclick = () => end(input != null && check != null ? { checked: $('dlgcb').checked, value: i.value.trim() } : input != null ? i.value.trim() || null : check != null ? { checked: $('dlgcb').checked } : true);
+      $('dlgok').onclick = () => end(input != null && check != null ? { checked: $('dlgcb').checked, value: i.value.trim(), check2: check2 != null && $('dlgcb2').checked } : input != null ? i.value.trim() || null : check != null ? { checked: $('dlgcb').checked } : true);
       $('dlgno').onclick = () => end(input != null ? null : false);
       d.onclick = e => { if (e.target === d) $('dlgno').onclick(); };
       i.onkeydown = e => { if (e.key === 'Enter') $('dlgok').onclick(); };
@@ -557,9 +568,21 @@ select.ddn{display:none!important}
     const btn = (k, label, cls = '', i = '') => `<button type="button" class="sm ${cls}" data-${k}="${esc(e.id)}"${i ? ` data-i="${i}"` : ''}>${label}</button>`;
     return `<div class="card ev${edits.has(e.id) && !hist ? ' editing' : ''}" style="border-top:4px solid ${hex(e.color)}"><div class="evh"><div class="t"><h3>${esc(e.title)}</h3><div class="m">${esc(meta)}</div>${e.sheet && !hist ? `<div class="m sht${e.sheet.err ? ' bad' : ''}"><a href="${esc(e.sheet.url)}" target="_blank" rel="noopener">Google Sheet</a> · ${e.sheet.err ? esc(e.sheet.err) : e.sheet.wait ? `waiting: the tab still has “${esc(e.sheet.wait)}”. Clear the sheet tab to start` : e.sheet.at ? 'updated ' + esc(when(e.sheet.at)) : 'waiting for the first sign-up'}</div>` : ''}</div>
       ${e.repeat && !hist ? `<span class="pill rep">↻ ${e.repeat === '2w' ? 'Every 2 weeks' : 'Every week'}</span>` : ''}${e.remind && e.start && !hist ? `<span class="pill rep">🔔 ${e.remind >= 60 ? e.remind / 60 + ' h' : e.remind + ' min'} before</span>` : ''}<span class="pill${e.shut ? ' off' : ''}">${hist ? 'Done' : e.shut ? 'Closed' : 'Open'}</span></div>
-      <div class="tally">${tally}</div>${!hist && edits.has(e.id) ? editor(e) : `<div class="opts">${cols}</div>`}
+      <div class="tally">${tally}</div>${!hist && edits.has(e.id) ? editor(e) : `<div class="opts">${cols}</div>`}${e.team ? teamBox(e) : ''}
       <div class="evf"><div class="grp">${btn('plist', 'Players &amp; activity', 'soft', 'users')}${hist ? btn('again', 'Post again', '', 'repeat') + btn('csv', 'Download CSV', '', 'down') + btn('copy', 'Copy as text', '', 'copy')
         : btn('edit', 'Edit post', '', 'pen') + btn('people', edits.has(e.id) ? 'Done editing' : 'Edit players', edits.has(e.id) ? 'pri' : '', edits.has(e.id) ? 'check' : 'edit') + btn('csv', 'Download CSV', '', 'down') + btn('copy', 'Copy as text', '', 'copy') + (e.shut ? '' : btn('close', 'Close now', '', 'lock'))}</div><div class="grp d">${(e.sheet ? btn('sclear', 'Clear sheet tab', 'danger', 'erase') : '') + btn('del', 'Delete', 'danger', 'trash')}</div></div></div>`;
+  }
+  function teamBox(e) {
+    const t = e.team;
+    const ago = x => { const m = Math.round((Date.now() - x) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : when(x); };
+    const why = { site: 'added on the site', none: 'no Discord account linked', many: 'matches more than one Discord account', left: 'left the Discord server' };
+    const miss = t.miss.filter(m => m.w !== 'norole'), odd = t.miss.filter(m => m.w === 'norole');
+    const tag = t.err ? `<span class="tl bad">⚠ ${esc(t.err)}</span>` : t.drop ? `<span class="tl">Taking roles off ${t.drop} player${t.drop === 1 ? '' : 's'}…</span>` : t.live ? `<span class="tl ok">● Following Final Team</span>` : '';
+    return `<div class="trole"><div class="trh"><b>Team roles</b>${tag}<span class="m">${t.at ? 'last check ' + ago(t.at) : t.live ? 'first check within 5 min' : ''}${t.pend && !t.drop ? ' · still working through the list' : ''}</span>${t.live ? `<button type="button" class="sm soft" data-i="refresh" data-rsync="${esc(e.id)}" style="margin-left:auto">Sync roles now</button>` : ''}</div>
+      ${t.counts.length ? `<div class="rg">${t.counts.map(([n, g, s]) => `<div class="rc"><b>${esc(n)}</b><span>${g}</span> <small>of ${s} in the sheet</small></div>`).join('')}</div>` : ''}
+      ${miss.length ? `<details><summary>${miss.length} player${miss.length === 1 ? ' gets' : 's get'} no role</summary><ul>${miss.map(m => `<li>${esc(m.n)} (${esc(m.t)}), ${why[m.w] || ''}</li>`).join('')}</ul></details>` : ''}
+      ${odd.length ? `<p class="m" style="margin:10px 0 0">No Discord role matches ${odd.map(m => `“${esc(m.t)}”`).join(', ')}. Name the role like “698C TC -2”.</p>` : ''}
+      ${t.log.length ? `<div class="rl">${t.log.map(l => `<div><i>${new Date(l.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</i>${esc(l.x)}</div>`).join('')}</div>` : ''}</div>`;
   }
   function drawEvents() {
     const now = EV.filter(e => !past(e));
@@ -599,8 +622,9 @@ select.ddn{display:none!important}
   }
   async function listClick(e) {
     const b = e.target.closest('button'); if (!b) return;
-    const d = b.dataset, id = d.sclear || d.edit || d.people || d.csv || d.copy || d.close || d.del || d.again || d.add || d.rm || d.aed || d.asave || d.acancel || d.plist, ev = byId(id);
+    const d = b.dataset, id = d.sclear || d.edit || d.people || d.csv || d.copy || d.close || d.del || d.again || d.add || d.rm || d.aed || d.asave || d.acancel || d.plist || d.rsync, ev = byId(id);
     if (d.plist) return players(ev);
+    if (d.rsync) { b.disabled = true; try { await call('su-roles', { id }); toast('Roles synced'); load(); } catch (x) { toast(x.message); b.disabled = false; } return; }
     if (!ev) return;
     if (d.people) { edits.has(id) ? edits.delete(id) : edits.add(id); drawEvents(); roster(); }
     if (d.csv) csv(ev);
@@ -636,10 +660,10 @@ select.ddn{display:none!important}
       const named = has ? owner : prev, next = has ? same.find(x => x !== owner) : ev;
       const day = t => new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).replace(',', '');
       const then = has ? `“${owner.title}” stops writing to this tab. ` + (next ? `Then “${next.title}”'s sign-ups (${next.list.length}) are written from row 2.` : 'The tab stays empty until a new event is linked to it.') : `Then this event's sign-ups (${ev.list.length}) are written from row 2.${prev ? ` “${prev.title}” stops writing to this tab.` : ''}`;
-      const a = await ask({ title: 'Clear the sheet tab?', text: `This deletes every row below the header in the linked tab, including Final Team. ${then}`, ok: 'Clear tab', danger: true, check: `Save a copy first${ev.sheet.extra ? ` (with ${ev.sheet.extra})` : ''}, named:`, input: day(named ? named.start || named.at : Date.now()) });
+      const a = await ask({ title: 'Clear the sheet tab?', text: `This deletes every row below the header in the linked tab, including Final Team. ${then}`, ok: 'Clear tab', danger: true, check: `Save a copy first${ev.sheet.extra ? ` (with ${ev.sheet.extra})` : ''}, named:`, input: day(named ? named.start || named.at : Date.now()), check2: 'Remove DC roles' });
       if (!a) return;
       b.disabled = true;
-      try { const r = await call('su-sheet-clear', { id, keep: a.checked, name: a.value }); toast(r.copy ? `Saved “${r.copy}” and cleared the tab` : 'Cleared the tab'); load(); } catch (x) { toast(x.message); } finally { b.disabled = false; }
+      try { const r = await call('su-sheet-clear', { id, keep: a.checked, name: a.value, drop: a.check2 }); toast(r.copy ? `Saved “${r.copy}” and cleared the tab` : 'Cleared the tab'); load(); } catch (x) { toast(x.message); } finally { b.disabled = false; }
       return;
     }
     if (d.close) { b.disabled = true; try { await call('su-close', { id }); toast('Sign-ups closed'); load(); } catch (x) { toast(x.message); b.disabled = false; } }
