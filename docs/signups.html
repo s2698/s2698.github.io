@@ -48,11 +48,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Selawik,syste
 input,textarea,select{font:inherit;font-size:14px;color:var(--ink);background:var(--head);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
 textarea{resize:vertical;min-height:64px}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
-button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button.sm{padding:4px 10px;font-size:13px}
-button.danger{color:var(--bad)}
+button{font:inherit;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 15px;border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line));background:var(--head);color:var(--ink);border-radius:10px;cursor:pointer;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent);transition:background .12s,border-color .12s,transform .06s;-webkit-tap-highlight-color:transparent}
+button:not(:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *)):not(:disabled):hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+button:not(:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *)):not(:disabled):active{transform:translateY(1px);box-shadow:none}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+button svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button.sm{min-height:36px;padding:6px 12px;font-size:13px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--acc) 35%,transparent)}
+button.pri:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 86%,#000);border-color:color-mix(in srgb,var(--acc) 86%,#000)}
+button.soft{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 40%,transparent);color:var(--acc)}
+button.danger{background:color-mix(in srgb,var(--bad) 9%,var(--card));border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad)}
+button.danger:not(:disabled):hover{background:color-mix(in srgb,var(--bad) 16%,var(--card));border-color:var(--bad)}
+button.big{min-height:46px;font-size:15px;padding:10px 20px}
 button:disabled{opacity:.55;cursor:default}
+button:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *){min-height:0;box-shadow:none;transition:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 .err{color:var(--bad);font-size:13px;min-height:1em;margin:8px 0 0}
@@ -174,7 +183,11 @@ button:disabled{opacity:.55;cursor:default}
 .addp{display:none;gap:6px;padding:10px 16px;background:var(--head);border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
 .editing .addp{display:flex}
 .addp input{max-width:260px}.addp select{max-width:170px}
-.evf{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:10px 16px;background:var(--head);border-top:1px solid var(--line)}
+.evf{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;background:var(--head);border-top:1px solid var(--line)}
+.evf .grp{display:flex;gap:8px;flex-wrap:wrap}
+.evf .grp.d{margin-left:auto;padding-left:10px;border-left:1px solid var(--line)}
+.evf button:not(.pri,.soft,.danger){background:var(--card)}
+@media (max-width:560px){.evf{display:grid}.evf .grp{display:grid;grid-template-columns:1fr 1fr}.evf .grp.d{margin:0;padding:10px 0 0;border:0;border-top:1px dashed var(--line)}.evf button{width:100%}}
 .list2 .li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .list2 .li:first-child{border-top:0}
 .code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--head);border-radius:6px;padding:1px 6px}
@@ -247,19 +260,19 @@ select.ddn{display:none!important}
     <h2>Admins only</h2>
     <p class="hint">Enter the sign-ups password.</p>
     <input type="password" id="pass" autocomplete="current-password" placeholder="Password">
-    <div class="row" style="margin-top:10px"><button type="button" class="pri" id="unlock">Unlock</button></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="pri big" id="unlock" data-i="key">Unlock</button></div>
     <p class="err" id="lockerr"></p>
   </div>
   <div id="main" hidden>
     <section data-p="events">
-      <div class="row" style="margin-bottom:10px"><b class="grow" style="font-size:15px">Current sign-ups</b><button type="button" class="sm" id="refresh">Refresh</button><button type="button" class="sm" id="out">Lock</button></div>
+      <div class="row" style="margin-bottom:10px"><b class="grow" style="font-size:15px">Current sign-ups</b><button type="button" class="sm" id="refresh" data-i="refresh">Refresh</button><button type="button" class="sm" id="out" data-i="lock">Lock</button></div>
       <div class="card unm" id="unm" hidden><h2>Not matched yet</h2><p class="hint">These players typed an in-game name in Discord that isn't on the alliance roster (they picked their alliance themselves). Pick the right roster player once and the post updates; their Discord account stays linked for future sign-ups.</p><div id="unmlist"></div></div>
       <div id="evlist"><div class="card"><p class="none">Loading…</p></div></div>
     </section>
     <section data-p="new" hidden>
       <div class="cols">
         <div class="card">
-          <div class="row"><h2 class="grow" id="formTitle">New event</h2><button type="button" class="sm" id="cancelEdit" hidden>Cancel editing</button></div>
+          <div class="row"><h2 class="grow" id="formTitle">New event</h2><button type="button" class="sm" id="cancelEdit" data-i="x" hidden>Cancel editing</button></div>
           <p class="hint" id="formHint">Start from a template or from scratch. The preview shows how the post will look in Discord.</p>
           <div class="tpls" id="tplpick"></div>
           <div class="form">
@@ -269,7 +282,7 @@ select.ddn{display:none!important}
             <div class="full">
               <div class="optrow ohead"><span>Emoji</span><span>Option</span><span>Max</span><span>Counts?</span><span>Button</span><span></span></div>
               <div id="optrows"></div>
-              <button type="button" class="sm" id="addopt">+ Add option</button>
+              <button type="button" class="sm" id="addopt" data-i="plus">Add option</button>
             </div>
             <label>Max per alliance<input type="number" id="f-cap" min="0" max="500" placeholder="No limit"></label>
             <label>When an option or alliance is full<select id="f-full"><option value="wl">Waitlist (moves up automatically)</option><option value="stop">Stop sign-ups</option></select></label>
@@ -294,7 +307,7 @@ select.ddn{display:none!important}
             </div>
           </div>
           <p class="err" id="formerr"></p>
-          <div class="row" style="margin-top:6px"><button type="button" class="pri" id="post">Post to Discord</button><button type="button" id="saveTpl">Save as template</button></div>
+          <div class="row" style="margin-top:6px"><button type="button" class="pri big" id="post" data-i="send">Post to Discord</button><button type="button" class="big" id="saveTpl" data-i="save">Save as template</button></div>
         </div>
         <div class="dc" id="preview"></div>
       </div>
@@ -324,7 +337,7 @@ select.ddn{display:none!important}
       <div class="card">
         <h2>Discord server</h2>
         <p class="hint">The bot reads your server's channels and roles. Tick the ones to offer on New event.</p>
-        <div class="row" style="margin-bottom:12px"><button type="button" class="sm" id="load">Load from Discord</button><span class="m" id="cfgat"></span></div>
+        <div class="row" style="margin-bottom:12px"><button type="button" class="sm" id="load" data-i="refresh">Load from Discord</button><span class="m" id="cfgat"></span></div>
         <div class="fl" style="margin-bottom:12px" id="guildbox" hidden>Server<select id="guild" style="max-width:320px"></select></div>
         <div class="fl" style="margin-bottom:12px">Channels for sign-ups<div class="chips" id="setchans"><span class="m">Load from Discord first.</span></div></div>
         <div class="fl">Roles that can be pinged<div class="chips" id="setroles"></div></div>
@@ -337,21 +350,21 @@ select.ddn{display:none!important}
           <div class="li"><span class="code">/signups</span><span class="m">Lists the open sign-ups with a link to each post</span></div>
           <div class="li"><span class="code">/mysignups</span><span class="m">Shows what you're signed up for</span></div>
         </div>
-        <button type="button" class="sm" id="cmds">Add the commands to the server</button>
+        <button type="button" class="sm" id="cmds" data-i="plus">Add the commands to the server</button>
       </div>
     </section>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="dlg" id="pl" hidden><div class="dlgbox plbox" role="dialog" aria-modal="true" aria-labelledby="plt">
-  <div class="row" style="margin:0 0 10px"><h3 id="plt" class="grow" style="margin:0"></h3><button type="button" class="sm" id="plx">Close</button></div>
+  <div class="row" style="margin:0 0 10px"><h3 id="plt" class="grow" style="margin:0"></h3><button type="button" class="sm" id="plx" data-i="x">Close</button></div>
   <div class="pltabs" id="plv"><button type="button" class="on" data-v="p">Players</button><button type="button" data-v="a">Activity</button></div>
   <div class="lgk" id="lgk" hidden></div>
   <input type="search" id="plq" placeholder="Search a name, nickname or username…">
   <p class="m" id="pln" style="margin:8px 0"></p>
   <div class="plwrap"><table class="pltab"><thead id="plh"></thead><tbody id="plb"></tbody></table></div>
 </div></div>
-<div class="dlg" id="dlg" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt"></h3><p id="dlgp"></p><label class="ck dlgck" id="dlgc" hidden><input type="checkbox" id="dlgcb" checked> <span id="dlgcl"></span></label><input type="text" id="dlgi" maxlength="90" hidden><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" id="dlgno">Cancel</button><button type="button" class="pri" id="dlgok">OK</button></div></div></div>
+<div class="dlg" id="dlg" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt"></h3><p id="dlgp"></p><label class="ck dlgck" id="dlgc" hidden><input type="checkbox" id="dlgcb" checked> <span id="dlgcl"></span></label><input type="text" id="dlgi" maxlength="90" hidden><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="big" id="dlgno">Cancel</button><button type="button" class="pri big" id="dlgok">OK</button></div></div></div>
 <script>
 (function () {
   const API = location.hostname.endsWith('.workers.dev') ? '/api' : 'https://data-collection.jk06nm04.workers.dev/api';
@@ -360,6 +373,9 @@ select.ddn{display:none!important}
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
   const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+  const ICONS = {"users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.5 3 5.2\"/>", "pen": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "edit": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.3 0 2.5.3 3.5.9\"/><path d=\"M15 20h2l5-5-2-2-5 5z\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "erase": "<path d=\"M4 6h16M4 12h10M4 18h7\"/><path d=\"M16 15l5 5M21 15l-5 5\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13\"/>", "list": "<path d=\"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01\"/>", "x": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "refresh": "<path d=\"M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "repeat": "<path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 0 1-3 3H3\"/>", "save": "<path d=\"M5 4h11l3 3v13H5z\"/><path d=\"M8 4v5h7M8 20v-6h8v6\"/>", "link": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>"};
+  const iconize = () => document.querySelectorAll('button[data-i]').forEach(b => { if (!b.querySelector(':scope > svg')) b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[b.dataset.i] || ''}</svg>`); });
+  new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true }); iconize();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const quiet = o => /maybe|not\s*avail|unavail|^no$/i.test(o);
   const when = t => t ? new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -385,7 +401,7 @@ select.ddn{display:none!important}
     if (!ROSTER) { roster().then(() => ROSTER && drawUnm()); }
     $('unmlist').innerHTML = [...seen.values()].map(x => `<div class="um"><div class="dn">${esc(x.n)}${x.a ? ` <i class="tag t${esc(x.a)}">${esc(x.a)}</i>` : ''}<small>${x.dn && x.dn !== x.n ? 'Discord: ' + esc(x.dn) + ' · ' : ''}${esc(x.evs.join(' · '))}</small></div>
       <div class="sug">${[...new Map([...suggest(x.n), ...(x.dn ? suggest(x.dn) : [])].map(r => [r[2], r])).values()].slice(0, 5).map(r => `<button type="button" class="sm" data-mt="${esc(r[2])}" data-from="${esc(x.s)}">${esc(r[0])}${r[2] !== r[0] ? ` <span class="m">${esc(r[2])}</span>` : ''} <i class="tag t${esc(r[1])}">${esc(r[1])}</i></button>`).join('')}
-      <input type="text" list="rosterlist" placeholder="Search the roster…" data-mq="${esc(x.s)}"><button type="button" class="sm pri" data-mgo="${esc(x.s)}">Match</button></div></div>`).join('');
+      <input type="text" list="rosterlist" placeholder="Search the roster…" data-mq="${esc(x.s)}"><button type="button" class="sm pri" data-i="link" data-mgo="${esc(x.s)}">Match</button></div></div>`).join('');
   }
   async function matchTo(from, to, label, b) {
     if (b) b.disabled = true;
@@ -454,7 +470,7 @@ select.ddn{display:none!important}
     $('lgk').hidden = plView !== 'a';
     if (plView === 'a') return drawLog();
     const e = plEv, q = fold($('plq').value);
-    const rows = sortP(e.list).sort((x, y) => x.o - y.o || x.w - y.w).filter(p => !q || [p.n, p.dn, p.du].some(v => fold(v).includes(q)));
+    const rows = sortP(e.list).sort((x, y) => x.o - y.o || x.w - y.w).filter(p => !q || [p.n, p.dn, p.du, String(p.s || '').startsWith('dc:') ? '' : p.s].some(v => fold(v).includes(q)));
     const qs = [...new Set(e.opts.flatMap(o => (o.qs || []).map(x => x.q)))];
     $('pln').textContent = `${rows.length} of ${e.list.length} players`;
     $('plh').innerHTML = `<tr><th>Player</th><th>Alliance</th><th>Picked</th>${qs.map(t => `<th>${esc(t)}</th>`).join('')}<th>Discord nickname</th><th>Discord username</th><th>Signed up</th></tr>`;
@@ -509,7 +525,7 @@ select.ddn{display:none!important}
     const p = e.list.find(x => x.s === ansEd.s), o = e.opts[p ? p.o : 0];
     if (!p || !o || !o.qs) return '';
     return `<div class="ansed"><h5>Answers for ${esc(p.n)}</h5>${o.qs.map((q, j) => `<div class="grp"><b>${esc(q.q)}</b>${q.choices.map((c, k) => `<label class="ck"><input type="${q.multi ? 'checkbox' : 'radio'}" name="ae${j}" value="${k}" data-aj="${j}"${((p.ans || [])[j] || []).includes(k) ? ' checked' : ''}> ${esc(c)}</label>`).join('')}</div>`).join('')}
-      <div class="row"><button type="button" class="sm pri" data-asave="${esc(e.id)}">Save answers</button><button type="button" class="sm" data-acancel="${esc(e.id)}">Cancel</button></div></div>`;
+      <div class="row"><button type="button" class="sm pri" data-i="check" data-asave="${esc(e.id)}">Save answers</button><button type="button" class="sm" data-i="x" data-acancel="${esc(e.id)}">Cancel</button></div></div>`;
   }
   const addOpt = {};
   function addQs(e, i) {
@@ -520,11 +536,11 @@ select.ddn{display:none!important}
   function editor(e) {
     const mv = p => `<label class="pe-mv">Move to<select data-mv="${esc(e.id)}" data-s="${esc(p.s)}">${e.opts.map((x, k) => `<option value="${k}"${k === p.o ? ' selected' : ''}>${esc((x.emoji ? x.emoji + ' ' : '') + x.label)}</option>`).join('')}</select></label>`;
     const row = (p, wl, k) => { const o = e.opts[p.o] || {}, ans = (o.qs || []).map((qq, j) => ((p.ans || [])[j] || []).map(c => qq.choices[c]).filter(Boolean).join(', ')).filter(Boolean), open = ansEd && ansEd.id === e.id && ansEd.s === p.s;
-      return `<div class="pe-r${wl ? ' wl' : ''}${open ? ' open' : ''}" data-pn="${esc(fold(p.n + ' ' + (p.dn || '') + ' ' + (p.du || '')))}"><div class="pe-who"><span class="pe-n" title="${esc(p.n)}">${wl ? k + 1 + '. ' : ''}${esc(p.n)}</span>${atag(p)}${ans.length ? `<div class="pe-ans">${ans.map(a => `<i>${esc(a)}</i>`).join('')}</div>` : ''}</div>
-        <div class="pe-act">${mv(p)}${o.qs ? `<button type="button" class="sm" data-aed="${esc(e.id)}" data-s="${esc(p.s)}">${open ? 'Editing…' : 'Answers'}</button>` : ''}<button type="button" class="sm danger" data-rm="${esc(e.id)}" data-s="${esc(p.s)}" data-n="${esc(p.n)}">Remove</button></div>${open ? ansEditor(e) : ''}</div>`; };
+      return `<div class="pe-r${wl ? ' wl' : ''}${open ? ' open' : ''}" data-pn="${esc(fold(p.n + ' ' + (p.dn || '') + ' ' + (p.du || '') + ' ' + (String(p.s || '').startsWith('dc:') ? '' : p.s || '')))}"><div class="pe-who"><span class="pe-n" title="${esc(p.n)}">${wl ? k + 1 + '. ' : ''}${esc(p.n)}</span>${atag(p)}${ans.length ? `<div class="pe-ans">${ans.map(a => `<i>${esc(a)}</i>`).join('')}</div>` : ''}</div>
+        <div class="pe-act">${mv(p)}${o.qs ? `<button type="button" class="sm" data-i="list" data-aed="${esc(e.id)}" data-s="${esc(p.s)}">${open ? 'Editing…' : 'Answers'}</button>` : ''}<button type="button" class="sm danger" data-i="x" data-rm="${esc(e.id)}" data-s="${esc(p.s)}" data-n="${esc(p.n)}">Remove</button></div>${open ? ansEditor(e) : ''}</div>`; };
     const groups = e.opts.map((o, i) => { const ps = sortP(e.list.filter(p => p.o === i && !p.w)), wl = e.list.filter(p => p.o === i && p.w).sort((a, b) => a.at - b.at);
       return `<section class="pe-g"><h4><span>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</span><b>${ps.length}${o.max ? ' / ' + o.max : ''}${wl.length ? ` · ${wl.length} waiting` : ''}</b></h4>${ps.length ? ps.map(p => row(p)).join('') : '<p class="pe-none">Nobody yet</p>'}${wl.length ? `<div class="pe-sub">Waitlist</div>${wl.map((p, k) => row(p, true, k)).join('')}` : ''}</section>`; }).join('');
-    return `<div class="pe"><div class="pe-add"><div class="pe-done"><div class="pe-h">Add a player</div></div><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-addname="${esc(e.id)}"><select data-addopt="${esc(e.id)}">${e.opts.map((o, k) => `<option value="${k}"${k === (addOpt[e.id] || 0) ? ' selected' : ''}>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</option>`).join('')}</select><button type="button" class="pri" data-add="${esc(e.id)}">Add</button></div>
+    return `<div class="pe"><div class="pe-add"><div class="pe-done"><div class="pe-h">Add a player</div></div><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-addname="${esc(e.id)}"><select data-addopt="${esc(e.id)}">${e.opts.map((o, k) => `<option value="${k}"${k === (addOpt[e.id] || 0) ? ' selected' : ''}>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</option>`).join('')}</select><button type="button" class="pri" data-i="plus" data-add="${esc(e.id)}">Add</button></div>
       <div class="pe-addq ansed" data-addq="${esc(e.id)}">${addQs(e, addOpt[e.id] || 0)}</div>
       <p class="m">Pick the name, the option and any answers, then press Add. Every change updates the Discord post.</p></div>
       <div class="pe-tools"><input type="search" placeholder="Find a signed-up player…" data-pq="${esc(e.id)}"><span class="m">${e.list.length} signed up</span></div>${groups}</div>`;
@@ -538,12 +554,12 @@ select.ddn{display:none!important}
     }).join('');
     const tally = ALLY.map(a => `<span class="t${a}">${a} ${e.counts[a] || 0}${e.cap ? ' / ' + e.cap : ''}</span>`).join('');
     const meta = [e.start ? 'Starts ' + when(e.start) : '', e.closes ? (e.shut && !e.closed ? 'Closed ' : 'Closes ') + when(e.closes) : '', e.chans.map(chName).join(', '), e.list.filter(p => !p.w).length + ' replied'].filter(Boolean).join(' · ');
-    const btn = (k, label, cls = '') => `<button type="button" class="sm ${cls}" data-${k}="${esc(e.id)}">${label}</button>`;
+    const btn = (k, label, cls = '', i = '') => `<button type="button" class="sm ${cls}" data-${k}="${esc(e.id)}"${i ? ` data-i="${i}"` : ''}>${label}</button>`;
     return `<div class="card ev${edits.has(e.id) && !hist ? ' editing' : ''}" style="border-top:4px solid ${hex(e.color)}"><div class="evh"><div class="t"><h3>${esc(e.title)}</h3><div class="m">${esc(meta)}</div>${e.sheet && !hist ? `<div class="m sht${e.sheet.err ? ' bad' : ''}"><a href="${esc(e.sheet.url)}" target="_blank" rel="noopener">Google Sheet</a> · ${e.sheet.err ? esc(e.sheet.err) : e.sheet.wait ? `waiting: the tab still has “${esc(e.sheet.wait)}”. Clear the sheet tab to start` : e.sheet.at ? 'updated ' + esc(when(e.sheet.at)) : 'waiting for the first sign-up'}</div>` : ''}</div>
       ${e.repeat && !hist ? `<span class="pill rep">↻ ${e.repeat === '2w' ? 'Every 2 weeks' : 'Every week'}</span>` : ''}${e.remind && e.start && !hist ? `<span class="pill rep">🔔 ${e.remind >= 60 ? e.remind / 60 + ' h' : e.remind + ' min'} before</span>` : ''}<span class="pill${e.shut ? ' off' : ''}">${hist ? 'Done' : e.shut ? 'Closed' : 'Open'}</span></div>
       <div class="tally">${tally}</div>${!hist && edits.has(e.id) ? editor(e) : `<div class="opts">${cols}</div>`}
-      <div class="evf">${btn('plist', 'Players &amp; activity')}${hist ? btn('again', 'Post again') + btn('csv', 'Download CSV') + btn('copy', 'Copy as text') + (e.sheet ? btn('sclear', 'Clear sheet tab', 'danger') : '') + btn('del', 'Delete', 'danger')
-        : btn('edit', 'Edit post') + btn('people', edits.has(e.id) ? 'Done editing' : 'Edit players', edits.has(e.id) ? 'pri' : '') + btn('csv', 'Download CSV') + btn('copy', 'Copy as text') + (e.shut ? '' : btn('close', 'Close now')) + (e.sheet ? btn('sclear', 'Clear sheet tab', 'danger') : '') + btn('del', 'Delete', 'danger')}</div></div>`;
+      <div class="evf"><div class="grp">${btn('plist', 'Players &amp; activity', 'soft', 'users')}${hist ? btn('again', 'Post again', '', 'repeat') + btn('csv', 'Download CSV', '', 'down') + btn('copy', 'Copy as text', '', 'copy')
+        : btn('edit', 'Edit post', '', 'pen') + btn('people', edits.has(e.id) ? 'Done editing' : 'Edit players', edits.has(e.id) ? 'pri' : '', edits.has(e.id) ? 'check' : 'edit') + btn('csv', 'Download CSV', '', 'down') + btn('copy', 'Copy as text', '', 'copy') + (e.shut ? '' : btn('close', 'Close now', '', 'lock'))}</div><div class="grp d">${(e.sheet ? btn('sclear', 'Clear sheet tab', 'danger', 'erase') : '') + btn('del', 'Delete', 'danger', 'trash')}</div></div></div>`;
   }
   function drawEvents() {
     const now = EV.filter(e => !past(e));
@@ -670,7 +686,7 @@ select.ddn{display:none!important}
     $('tplpick').innerHTML = TPL.map(t => `<button type="button" class="tpl${cur.tpl === t.id ? ' on' : ''}" data-tpl="${esc(t.id)}"><b>${esc(t.name)}</b><small>${t.opts.map(o => esc((o.emoji ? o.emoji + ' ' : '') + o.label)).join(' · ')}</small></button>`).join('') + `<button type="button" class="tpl${cur.tpl ? '' : ' on'}" data-tpl=""><b>Blank</b><small>Start from scratch</small></button>`;
     $('optrows').innerHTML = cur.opts.map((o, i) => `<div class="optrow"><input value="${esc(o.emoji)}" data-o="${i}" data-k="emoji" placeholder="—" maxlength="60"><input value="${esc(o.label)}" data-o="${i}" data-k="label" maxlength="40" placeholder="Option name"><input type="number" min="0" max="500" value="${o.max || ''}" data-o="${i}" data-k="max" placeholder="Any"><select class="cnt" data-o="${i}" data-k="counts"><option value="1"${o.counts ? ' selected' : ''}>Counts</option><option value="0"${o.counts ? '' : ' selected'}>Doesn't count</option></select><select class="sty" data-o="${i}" data-k="style">${[['', 'Auto'], ['green', 'Green'], ['blue', 'Blue'], ['grey', 'Grey'], ['red', 'Red']].map(([v, l]) => `<option value="${v}"${(o.style || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button type="button" class="x" data-del="${i}" title="Remove option">×</button></div>${(o.qs || []).map((q, j) => `<div class="qbox"><div class="qn">Follow-up ${j + 1}</div>
       <div class="qrow"><input value="${esc(q.q)}" data-q="${i}|${j}" data-qk="q" maxlength="80" placeholder="Question, e.g. Which slots?"><select data-q="${i}|${j}" data-qk="multi"><option value="1"${q.multi ? ' selected' : ''}>Pick one or more</option><option value="0"${q.multi ? '' : ' selected'}>Pick one</option></select><button type="button" class="x" data-qdel="${i}|${j}" title="Remove question">×</button></div>
-      <div class="qrow2"><input value="${esc(q.choices)}" data-q="${i}|${j}" data-qk="choices" placeholder="Choices, separated by commas"><input type="number" min="0" max="500" value="${q.max || ''}" data-q="${i}|${j}" data-qk="max" placeholder="Max" title="Max per choice"><label class="ck"><input type="checkbox" data-q="${i}|${j}" data-qk="cols"${q.cols ? ' checked' : ''}> Show as columns</label></div>${cur.sheetUrl ? `<input class="qcol" value="${esc(q.col || '')}" data-q="${i}|${j}" data-qk="col" maxlength="120" placeholder="Sheet column, e.g. Titan Sign Up (empty = the question)">` : ''}</div>`).join('')}${(o.qs || []).length < 3 ? `<button type="button" class="sm addq" data-qadd="${i}">+ Follow-up question</button>` : ''}`).join('');
+      <div class="qrow2"><input value="${esc(q.choices)}" data-q="${i}|${j}" data-qk="choices" placeholder="Choices, separated by commas"><input type="number" min="0" max="500" value="${q.max || ''}" data-q="${i}|${j}" data-qk="max" placeholder="Max" title="Max per choice"><label class="ck"><input type="checkbox" data-q="${i}|${j}" data-qk="cols"${q.cols ? ' checked' : ''}> Show as columns</label></div>${cur.sheetUrl ? `<input class="qcol" value="${esc(q.col || '')}" data-q="${i}|${j}" data-qk="col" maxlength="120" placeholder="Sheet column, e.g. Titan Sign Up (empty = the question)">` : ''}</div>`).join('')}${(o.qs || []).length < 3 ? `<button type="button" class="sm addq" data-i="plus" data-qadd="${i}">Follow-up question</button>` : ''}`).join('');
     $('addopt').hidden = cur.opts.length >= 5;
     $('sheetmore').hidden = !cur.sheetUrl;
     const bare = cur.opts.map((o, i) => [o, i]).filter(([o]) => !(o.qs || []).length && o.label);
@@ -755,7 +771,7 @@ select.ddn{display:none!important}
   async function loadTpls() { try { TPL = (await call('su-tpls')).tpls; } catch {} drawTpls(); if (!editing) drawForm(); }
   function drawTpls() {
     $('tpllist').innerHTML = TPL.length ? TPL.map(t => `<div class="li"><div class="grow" style="min-width:200px"><b>${esc(t.name)}</b><div class="m">${t.opts.map(o => esc((o.emoji ? o.emoji + ' ' : '') + o.label + (o.max ? ' (max ' + o.max + ')' : ''))).join(' · ')}${t.chans.length ? ' · ' + t.chans.map(c => esc(chName(c))).join(', ') : ''}${t.roles.length ? ' · pings ' + t.roles.map(r => esc(roleName(r))).join(' ') : ''}</div></div>
-      <button type="button" class="sm pri" data-use="${esc(t.id)}">Use</button><button type="button" class="sm danger" data-tdel="${esc(t.id)}">Delete</button></div>`).join('') : '<p class="none">No templates yet. Fill in New event and press Save as template.</p>';
+      <button type="button" class="sm pri" data-i="check" data-use="${esc(t.id)}">Use</button><button type="button" class="sm danger" data-i="trash" data-tdel="${esc(t.id)}">Delete</button></div>`).join('') : '<p class="none">No templates yet. Fill in New event and press Save as template.</p>';
   }
   $('tpllist').onclick = async e => {
     const u = e.target.dataset.use, d = e.target.dataset.tdel;

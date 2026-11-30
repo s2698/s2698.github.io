@@ -25,11 +25,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Selawik,syste
 .band p{margin:4px 0 10px;opacity:.85}
 input,textarea,select{font:inherit;font-size:14px;color:var(--ink);background:var(--head);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
-button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button.sm{padding:4px 10px;font-size:13px}
-button.danger{color:var(--bad)}
+button{font:inherit;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 15px;border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line));background:var(--head);color:var(--ink);border-radius:10px;cursor:pointer;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent);transition:background .12s,border-color .12s,transform .06s;-webkit-tap-highlight-color:transparent}
+button:not(:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *)):not(:disabled):hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+button:not(:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *)):not(:disabled):active{transform:translateY(1px);box-shadow:none}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+button svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button.sm{min-height:36px;padding:6px 12px;font-size:13px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--acc) 35%,transparent)}
+button.pri:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 86%,#000);border-color:color-mix(in srgb,var(--acc) 86%,#000)}
+button.soft{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 40%,transparent);color:var(--acc)}
+button.danger{background:color-mix(in srgb,var(--bad) 9%,var(--card));border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad)}
+button.danger:not(:disabled):hover{background:color-mix(in srgb,var(--bad) 16%,var(--card));border-color:var(--bad)}
+button.big{min-height:46px;font-size:15px;padding:10px 20px}
 button:disabled{opacity:.55;cursor:default}
+button:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.tabs *,.pltabs *,.ddm *){min-height:0;box-shadow:none;transition:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 .homelink{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:4px 12px 4px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;
@@ -43,9 +52,12 @@ button:disabled{opacity:.55;cursor:default}
 .m{color:var(--dim);font-size:13px}
 .me{float:right;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px}
 .evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
-.evs button{text-align:left;padding:10px 12px}
-.evs button b{display:block;font-size:14px}.evs button span{font-weight:400}
-.evs button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.evs button{justify-content:flex-start;text-align:left;padding:12px 14px;min-height:56px;gap:10px}
+.evs button .t{flex:1;min-width:0}
+.evs button b{display:block;font-size:15px}.evs button .m{display:block;font-weight:400}
+.evs button .dot{width:20px;height:20px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 25%,var(--line));flex:none;transition:border-width .12s}
+.evs button.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));padding:11px 13px}
+.evs button.on .dot{border:6px solid var(--acc)}
 .step{margin-top:16px}
 .step>b{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px}
 .step>b i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--acc) 20%,var(--card));color:var(--acc)}
@@ -113,13 +125,13 @@ select.ddn{display:none!important}
   <p>Add players to open Discord sign-ups. Every add is logged with your name.</p>
 </div></div>
 <div class="wrap" id="main" hidden>
-  <div class="card"><div class="row"><h2 class="grow">Event</h2><button type="button" class="sm" id="refresh">Refresh</button></div><div class="m">Open sign-ups only.</div><div class="evs" id="evs"></div></div>
+  <div class="card"><div class="row"><h2 class="grow">Event</h2><button type="button" class="sm" id="refresh" data-i="refresh">Refresh</button></div><div class="m">Open sign-ups only.</div><div class="evs" id="evs"></div></div>
   <div id="body" hidden>
     <div class="card"><h2>Add a player</h2>
       <div class="step"><b><i>1</i>Player</b><input type="text" id="nm" list="ros" placeholder="Search the roster…" autocomplete="off"></div>
       <div class="step"><b><i>2</i>Sign them up as</b><div class="ops" id="ops"></div></div>
       <div class="step" id="qstep" hidden><b><i>3</i>Their answers</b><div id="qs"></div></div>
-      <button type="button" class="pri" id="add">Add</button>
+      <button type="button" class="pri big" id="add" data-i="plus">Add</button>
       <div id="done" hidden></div>
       <p class="m" style="margin:10px 0 0;text-align:center">The Discord post and the sheet update straight away.</p></div>
     <div class="card"><h2>Signed up</h2><div class="tools"><input type="search" id="pq" placeholder="Find a signed-up player…"><span class="m" id="cnt"></span></div><div id="list"></div></div>
@@ -128,12 +140,15 @@ select.ddn{display:none!important}
 </div>
 <datalist id="ros"></datalist>
 <div class="toast" id="toast"></div>
-<div class="dlg" id="ask" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="askt"><h3 id="askt">Who's using this?</h3><p>Your name goes next to every change you make here. It's remembered on this device.</p><input type="text" id="who" maxlength="30" placeholder="Your name"><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" id="askno" hidden>Cancel</button><button type="button" class="pri" id="askok">Continue</button></div></div></div>
-<div class="dlg" id="conf" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="ct"><h3 id="ct"></h3><p id="cp"></p><div class="row" style="justify-content:flex-end"><button type="button" id="cn">Cancel</button><button type="button" class="pri bad" id="cy">Remove</button></div></div></div>
+<div class="dlg" id="ask" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="askt"><h3 id="askt">Who's using this?</h3><p>Your name goes next to every change you make here. It's remembered on this device.</p><input type="text" id="who" maxlength="30" placeholder="Your name"><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="big" id="askno" hidden>Cancel</button><button type="button" class="pri big" id="askok">Continue</button></div></div></div>
+<div class="dlg" id="conf" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="ct"><h3 id="ct"></h3><p id="cp"></p><div class="row" style="justify-content:flex-end"><button type="button" class="big" id="cn">Cancel</button><button type="button" class="pri bad big" id="cy" data-i="x">Remove</button></div></div></div>
 <script>
 (function () {
   const API = location.hostname.endsWith('.workers.dev') ? '/api' : 'https://data-collection.jk06nm04.workers.dev/api';
   const $ = id => document.getElementById(id);
+  const ICONS = {"users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.5 3 5.2\"/>", "pen": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "edit": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.3 0 2.5.3 3.5.9\"/><path d=\"M15 20h2l5-5-2-2-5 5z\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "erase": "<path d=\"M4 6h16M4 12h10M4 18h7\"/><path d=\"M16 15l5 5M21 15l-5 5\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13\"/>", "list": "<path d=\"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01\"/>", "x": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "refresh": "<path d=\"M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "repeat": "<path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4\"/><path d=\"M21 13v2a3 3 0 0 1-3 3H3\"/>", "save": "<path d=\"M5 4h11l3 3v13H5z\"/><path d=\"M8 4v5h7M8 20v-6h8v6\"/>", "link": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>"};
+  const iconize = () => document.querySelectorAll('button[data-i]').forEach(b => { if (!b.querySelector(':scope > svg')) b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[b.dataset.i] || ''}</svg>`); });
+  new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true }); iconize();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const fold = v => String(v || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -155,7 +170,7 @@ select.ddn{display:none!important}
   }
   const ev = () => EV.find(e => e.id === cur);
   function draw() {
-    $('evs').innerHTML = EV.length ? EV.map(e => `<button type="button" class="${e.id === cur ? 'on' : ''}" data-e="${esc(e.id)}"><b>${esc(e.title)}</b><span class="m">${[e.start ? when(e.start) : '', e.closes ? rel(e.closes) : ''].filter(Boolean).join(' · ') || e.list.filter(p => !p.w).length + ' signed up'}</span></button>`).join('') : '<p class="m">No open sign-ups right now.</p>';
+    $('evs').innerHTML = EV.length ? EV.map(e => `<button type="button" class="${e.id === cur ? 'on' : ''}" data-e="${esc(e.id)}"><span class="t"><b>${esc(e.title)}</b><span class="m">${[e.start ? when(e.start) : '', e.closes ? rel(e.closes) : ''].filter(Boolean).join(' · ') || e.list.filter(p => !p.w).length + ' signed up'}</span></span><span class="dot"></span></button>`).join('') : '<p class="m">No open sign-ups right now.</p>';
     const e = ev(); $('body').hidden = !e; if (!e) return;
     if (opt >= e.opts.length) opt = 0;
     $('ops').innerHTML = e.opts.map((o, i) => `<label><input type="radio" name="op" value="${i}"${i === opt ? ' checked' : ''}>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</label>`).join('');
@@ -170,7 +185,7 @@ select.ddn{display:none!important}
     const e = ev(), q = fold($('pq').value);
     $('cnt').textContent = e.list.length + ' signed up';
     $('list').innerHTML = e.opts.map((o, i) => {
-      const ps = e.list.filter(p => p.o === i && (!q || fold(p.n).includes(q))).sort((a, b) => a.w - b.w || a.n.localeCompare(b.n));
+      const ps = e.list.filter(p => p.o === i && (!q || fold(p.n).includes(q) || (!String(p.s).startsWith('dc:') && fold(p.s).includes(q)))).sort((a, b) => a.w - b.w || a.n.localeCompare(b.n));
       if (q && !ps.length) return '';
       const wl = e.list.filter(p => p.o === i && p.w).length, on = q || openG.has(e.id + ':' + i) || ps.some(p => p.s === fresh);
       if (ps.some(p => p.s === fresh)) openG.add(e.id + ':' + i);
