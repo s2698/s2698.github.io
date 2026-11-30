@@ -265,10 +265,11 @@ select.ddn{display:none!important}
 .addp .ddb{max-width:170px}
 #guildbox .ddb{max-width:320px}
 .ddm{position:fixed;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.28);padding:4px;max-height:280px;overflow:auto;overscroll-behavior:contain}
-.ddm button{display:flex;width:100%;border:0;border-radius:7px;background:none;color:var(--ink);font-weight:400;font-size:14px;text-align:left;padding:8px 10px;gap:8px;align-items:center}
+.ddm button{display:flex;justify-content:flex-start;width:100%;border:0;border-radius:7px;background:none;color:var(--ink);font-weight:400;font-size:14px;text-align:left;padding:8px 10px;gap:8px;align-items:center}
 .ddm button:hover,.ddm button.hi{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .ddm button.on{font-weight:700}
 .ddm button.on::after{content:"✓";margin-left:auto;color:var(--acc)}
+.ddm button .tag{margin-left:auto}.ddm button>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ddm button small{color:var(--dim);margin-left:auto;font-size:12px}
 .ddm .none{padding:8px 10px;color:var(--dim);font-size:13px}
 [hidden]{display:none!important}
@@ -878,7 +879,7 @@ select.ddn{display:none!important}
   function place() {
     if (!menu || !owner) return;
     const r = owner.getBoundingClientRect(), vh = innerHeight, w = Math.max(r.width, 180), room = vh - r.bottom - 8;
-    menu.style.minWidth = w + 'px'; menu.style.maxWidth = Math.min(420, innerWidth - 16) + 'px';
+    const nar = owner.tagName === 'INPUT'; menu.style.minWidth = (nar ? Math.min(r.width, 240) : w) + 'px'; menu.style.maxWidth = Math.min(nar ? 320 : 420, innerWidth - 16) + 'px';
     menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px';
     const h = Math.min(menu.scrollHeight, 280);
     if (room < h && r.top > room) { menu.style.top = ''; menu.style.bottom = (vh - r.top + 4) + 'px'; }
@@ -892,7 +893,7 @@ select.ddn{display:none!important}
     close();
     owner = el; pick = onPick; el.classList.add('open');
     menu = document.createElement('div'); menu.className = 'ddm'; menu.setAttribute('role', 'listbox');
-    menu.innerHTML = list.length ? list.map((o, k) => `<button type="button" role="option" data-k="${k}"${o.dis ? ' disabled' : ''} class="${k === sel ? 'on' : ''}"><span></span></button>`).join('') : '<div class="none">No matches</div>';
+    menu.innerHTML = list.length ? list.map((o, k) => `<button type="button" role="option" data-k="${k}"${o.dis ? ' disabled' : ''} class="${k === sel ? 'on' : ''}"><span></span>${/^698[SNWC]$/.test(o.tag || '') ? `<i class="tag t${o.tag}">${o.tag}</i>` : ''}</button>`).join('') : '<div class="none">No matches</div>';
     items = [...menu.querySelectorAll('button')];
     items.forEach((b, k) => { b.firstChild.textContent = list[k].text; });
     menu.addEventListener('mousedown', e => e.preventDefault());
@@ -942,7 +943,7 @@ select.ddn{display:none!important}
       const at = v => { const i = fold(v).indexOf(q); return i >= 0 ? i : alt.get(v).indexOf(q); };
       shown = all.filter(v => at(v) >= 0).sort((x, y) => at(x) - at(y)).slice(0, 40);
       if (shown.length === 1 && shown[0] === inp.value) { if (owner === inp) close(); return; }
-      open(inp, shown.map(t => ({ text: t })), choose, -1);
+      open(inp, shown.map(t => { const m = t.match(/^(.*?)\s*·\s*(698[SNWC])$/); return m ? { text: m[1], tag: m[2] } : { text: t }; }), choose, -1);
     };
     inp.addEventListener('input', e => { if (e.isTrusted) show(); });
     inp.addEventListener('focus', show);
