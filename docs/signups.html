@@ -486,6 +486,7 @@ select.ddn{display:none!important}
       promote: x.c ? `A spot opened up in <b>${esc(x.c)}</b>, so they moved off its waitlist` : `A spot opened up, so they moved off the waitlist into ${opt}`,
       name: `Changed their name from <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span>`,
       match: `An admin matched <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span> on the roster`,
+      towl: `Put on the waitlist for <b>${esc(x.c || '')}</b>, which was already full`,
       alt: `Added another account (ALT) for ${opt}${picks}${x.m ? `<span class="by">Main account: ${esc(x.m)}</span>` : ''}`,
       dup: `Signed up as <span class="nm">${esc(x.n)}</span>${x.alt ? ' (as an ALT)' : ''}, which ${x.o ? esc(x.o) : 'another Discord account'} already has, so it was kept separate${(lgLog || []).some(y => y.k === 'match' && y.f === x.n && y.t > x.t && (y.du || '') === (x.du || '')) ? '' : '<span class="flg">Needs matching</span>'}`,
     }[x.k] || esc(x.k);
