@@ -422,8 +422,7 @@ select.ddn{display:none!important}
   const long = t => t ? new Date(t).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
   const local = t => t ? new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
   const hex = c => '#' + Number(c == null ? 0xe0457b : c).toString(16).padStart(6, '0');
-  const ai = p => ALLY.includes(p.a) ? ALLY.indexOf(p.a) : 9;
-  const sortP = l => l.slice().sort((x, y) => ai(x) - ai(y) || x.n.localeCompare(y.n));
+  const sortP = l => l.slice().sort((x, y) => (x.at || 0) - (y.at || 0) || x.n.localeCompare(y.n));
   const atag = p => p.dc ? (p.a ? `<i class="tag t${esc(p.a)} tq" title="Typed in Discord, not matched to the roster yet">${esc(p.a)}?</i>` : '<i class="tag tdc" title="Not matched to the roster yet">Discord</i>') : `<i class="tag t${esc(p.a)}">${esc(p.a)}</i>`;
   const fold = v => String(v || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const lev = (a, b) => { let pr = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const cu = [i]; for (let j = 1; j <= b.length; j++) cu[j] = Math.min(pr[j] + 1, cu[j - 1] + 1, pr[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = cu; } return pr[b.length]; };
