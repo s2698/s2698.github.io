@@ -483,7 +483,7 @@ select.ddn{display:none!important}
       cancel: `Cancelled their ${opt} sign-up${picks}`,
       notme: `Said the ${opt} sign-up wasn't them, so it was removed`,
       remove: x.by === 'helper' ? `${esc(x.who || 'Someone')} removed them on the Add players page (was ${opt}${picks})` : `An admin removed them from ${opt}${picks}`,
-      promote: `A spot opened up, so they moved off the waitlist into ${opt}`,
+      promote: x.c ? `A spot opened up in <b>${esc(x.c)}</b>, so they moved off its waitlist` : `A spot opened up, so they moved off the waitlist into ${opt}`,
       name: `Changed their name from <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span>`,
       match: `An admin matched <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span> on the roster`,
       alt: `Added another account (ALT) for ${opt}${picks}${x.m ? `<span class="by">Main account: ${esc(x.m)}</span>` : ''}`,
@@ -536,7 +536,7 @@ select.ddn{display:none!important}
     $('pln').textContent = `${rows.length} of ${e.list.length} players`;
     $('plh').innerHTML = `<tr><th>Player</th><th>Alliance</th><th>Picked</th>${qs.map(t => `<th>${esc(t)}</th>`).join('')}<th>Discord nickname</th><th>Discord username</th><th>Signed up</th></tr>`;
     $('plb').innerHTML = rows.map(p => { const o = e.opts[p.o] || {};
-      const ansOf = t => { const j = (o.qs || []).findIndex(x => x.q === t); return j < 0 ? '' : ((p.ans || [])[j] || []).map(k => o.qs[j].choices[k]).filter(Boolean).join(', '); };
+      const ansOf = t => { const j = (o.qs || []).findIndex(x => x.q === t); return j < 0 ? '' : pickTxt(o, p, j); };
       return `<tr class="${p.w ? 'wl' : ''}"><td title="${esc(p.n)}">${esc(p.n)}</td><td>${atag(p)}</td><td>${o.emoji ? esc(o.emoji) + ' ' : ''}${esc(o.label || '')}${p.w ? ' <span class="m">(waitlist)</span>' : ''}</td>
         ${qs.map(t => { const v = ansOf(t); return `<td class="${v ? '' : 'dimc'}" title="${esc(v)}">${esc(v || '—')}</td>`; }).join('')}
         <td class="${p.dn ? '' : 'dimc'}">${p.site ? `<span class="m">${p.hb ? 'Added by ' + esc(p.hb) : 'Added on the site'}</span>` : esc(p.dn || '—')}</td><td class="${p.du ? '' : 'dimc'}">${p.site ? '' : esc(p.du || '—')}</td><td class="dimc">${p.at ? esc(when(p.at)) : ''}</td></tr>`; }).join('')
@@ -569,6 +569,7 @@ select.ddn{display:none!important}
   const chName = id => { const c = CFG && CFG.channels.find(x => x.id === id); return c ? '#' + c.name : '#' + id; };
   const roleName = id => { const r = CFG && CFG.roles.find(x => x.id === id); return r ? '@' + r.name : '@role'; };
 
+  const pickTxt = (o, p, j) => { const ks = (p.ans || [])[j] || [], w = k => ((p.wq || [])[j] || []).includes(k); return [...ks.filter(k => !w(k)), ...ks.filter(w)].map(k => (o.qs[j].choices[k] || '') + (w(k) ? ' (waitlist)' : '')).filter(Boolean).join(', '); };
   const ansText = (o, ans, skip) => ((o && o.qs) || []).map((q, j) => j === skip ? '' : ((ans || [])[j] || []).map(k => q.choices[k]).filter(Boolean).join(', ')).filter(Boolean).join(' · ');
   function colsOf(e) {
     const out = [];
@@ -576,7 +577,7 @@ select.ddn{display:none!important}
       const act = sortP(e.list.filter(p => p.o === i && !p.w)), wl = e.list.filter(p => p.o === i && p.w).sort((x, y) => x.at - y.at);
       const ci = (o.qs || []).findIndex(q => q.cols), emo = o.emoji ? o.emoji + ' ' : '';
       if (ci < 0) return out.push({ i, name: emo + o.label, max: o.max, ps: act, wl, skip: -1, quiet: !o.counts });
-      o.qs[ci].choices.forEach((c, k) => { const has = p => ((p.ans || [])[ci] || []).includes(k); out.push({ i, name: c, max: o.qs[ci].max, ps: act.filter(has), wl: wl.filter(has), skip: ci }); });
+      o.qs[ci].choices.forEach((c, k) => { const has = p => ((p.ans || [])[ci] || []).includes(k), wt = p => ((p.wq || [])[ci] || []).includes(k), pt = p => (p.qt || {})[ci + ':' + k] || p.at || 0; out.push({ i, name: c, max: o.qs[ci].max, ps: act.filter(p => has(p) && !wt(p)), wl: e.list.filter(p => p.o === i && has(p) && (p.w || wt(p))).sort((x, y) => pt(x) - pt(y)), skip: ci }); });
       const none = p => !((p.ans || [])[ci] || []).length;
       if (act.some(none) || wl.some(none)) out.push({ i, name: emo + o.label + ' · no answer yet', ps: act.filter(none), wl: wl.filter(none), skip: ci, quiet: true });
     });
@@ -596,7 +597,7 @@ select.ddn{display:none!important}
   }
   function editor(e) {
     const mv = p => `<label class="pe-mv">Move to<select data-mv="${esc(e.id)}" data-s="${esc(p.s)}">${e.opts.map((x, k) => `<option value="${k}"${k === p.o ? ' selected' : ''}>${esc((x.emoji ? x.emoji + ' ' : '') + x.label)}</option>`).join('')}</select></label>`;
-    const row = (p, wl, k) => { const o = e.opts[p.o] || {}, ans = (o.qs || []).map((qq, j) => ((p.ans || [])[j] || []).map(c => qq.choices[c]).filter(Boolean).join(', ')).filter(Boolean), open = ansEd && ansEd.id === e.id && ansEd.s === p.s;
+    const row = (p, wl, k) => { const o = e.opts[p.o] || {}, ans = (o.qs || []).map((qq, j) => pickTxt(o, p, j)).filter(Boolean), open = ansEd && ansEd.id === e.id && ansEd.s === p.s;
       return `<div class="pe-r${wl ? ' wl' : ''}${open ? ' open' : ''}" data-pn="${esc(fold(p.n + ' ' + (p.dn || '') + ' ' + (p.du || '') + ' ' + (String(p.s || '').startsWith('dc:') ? '' : p.s || '')))}"><div class="pe-who"><span class="pe-n" title="${esc(p.n)}">${wl ? k + 1 + '. ' : ''}${esc(p.n)}</span>${atag(p)}${ans.length ? `<div class="pe-ans">${ans.map(a => `<i>${esc(a)}</i>`).join('')}</div>` : ''}</div>
         <div class="pe-act">${mv(p)}${o.qs ? `<button type="button" class="sm" data-i="list" data-aed="${esc(e.id)}" data-s="${esc(p.s)}">${open ? 'Editing…' : 'Answers'}</button>` : ''}<button type="button" class="sm danger" data-i="x" data-rm="${esc(e.id)}" data-s="${esc(p.s)}" data-n="${esc(p.n)}">Remove</button></div>${open ? ansEditor(e) : ''}</div>`; };
     const groups = e.opts.map((o, i) => { const ps = sortP(e.list.filter(p => p.o === i && !p.w)), wl = e.list.filter(p => p.o === i && p.w).sort((a, b) => a.at - b.at);
@@ -659,7 +660,7 @@ select.ddn{display:none!important}
     const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
     const qs = [...new Set(e.opts.flatMap(o => (o.qs || []).map(x => x.q)))];
     const rows = [['Name', 'Alliance', 'Option', ...qs, 'Signed up at'], ...sortP(e.list).sort((x, y) => x.o - y.o || x.w - y.w).map(p => { const o = e.opts[p.o] || {};
-      return [p.n, p.dc ? 'Discord name (not matched)' : p.a, (o.label || '') + (p.w ? ' (waitlist)' : ''), ...qs.map(t => { const j = (o.qs || []).findIndex(x => x.q === t); return j < 0 ? '' : ((p.ans || [])[j] || []).map(k => o.qs[j].choices[k]).join(', '); }), p.at ? new Date(p.at).toLocaleString('en-GB') : '']; })];
+      return [p.n, p.dc ? 'Discord name (not matched)' : p.a, (o.label || '') + (p.w ? ' (waitlist)' : ''), ...qs.map(t => { const j = (o.qs || []).findIndex(x => x.q === t); return j < 0 ? '' : pickTxt(o, p, j); }), p.at ? new Date(p.at).toLocaleString('en-GB') : '']; })];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
     a.download = e.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.csv';
