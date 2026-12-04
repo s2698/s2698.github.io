@@ -673,9 +673,15 @@ select.ddn{display:none!important}
   function text(e) {
     return [e.title + (e.start ? ' · ' + when(e.start) : ''), ...colsOf(e).map(c => { const o = e.opts[c.i], t = p => { const a = ansText(o, p.ans, c.skip); return a ? ` (${a})` : ''; }; return `${c.name.replace(/^\S+\s(?=\S)/u, m => /\p{Extended_Pictographic}/u.test(m) ? '' : m)} (${c.ps.length}): ${c.ps.map(p => p.n + t(p)).join(', ') || '-'}${c.wl.length ? ` · waitlist: ${c.wl.map(p => p.n).join(', ')}` : ''}`; })].join('\n');
   }
-  async function roster() {
+  let rosterP = null;
+  async function roster(n = 0) {
     if (ROSTER) return;
-    try { ROSTER = (await call('su-roster')).roster; $('rosterlist').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); } catch {}
+    if (rosterP && !n) return rosterP;
+    rosterP = (async () => {
+      try { ROSTER = (await call('su-roster')).roster; $('rosterlist').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); const a = document.activeElement; if (a && a._ddShow) a._ddShow(); }
+      catch { rosterP = null; if (n < 3) { await new Promise(r => setTimeout(r, 1500 * (n + 1))); return roster(n + 1); } }
+    })();
+    return rosterP;
   }
   async function player(id, body, done) {
     try { const r = await call('su-player', { id, ...body }); EV = EV.map(e => e.id === id ? r.event : e); drawEvents(); toast(done); }
@@ -945,11 +951,11 @@ select.ddn{display:none!important}
     hi = i; items.forEach((b, k) => b.classList.toggle('hi', k === i));
     if (items[i]) items[i].scrollIntoView({ block: 'nearest' });
   }
-  function open(el, list, onPick, sel) {
+  function open(el, list, onPick, sel, empty) {
     close();
     owner = el; pick = onPick; el.classList.add('open');
     menu = document.createElement('div'); menu.className = 'ddm'; menu.setAttribute('role', 'listbox');
-    menu.innerHTML = list.length ? list.map((o, k) => `<button type="button" role="option" data-k="${k}"${o.dis ? ' disabled' : ''} class="${k === sel ? 'on' : ''}"><span></span>${o.sub ? '<em class="sn"></em>' : ''}${/^698[SNWC]$/.test(o.tag || '') ? `<i class="tag t${o.tag}">${o.tag}</i>` : ''}</button>`).join('') : '<div class="none">No matches</div>';
+    menu.innerHTML = list.length ? list.map((o, k) => `<button type="button" role="option" data-k="${k}"${o.dis ? ' disabled' : ''} class="${k === sel ? 'on' : ''}"><span></span>${o.sub ? '<em class="sn"></em>' : ''}${/^698[SNWC]$/.test(o.tag || '') ? `<i class="tag t${o.tag}">${o.tag}</i>` : ''}</button>`).join('') : `<div class="none">${empty || 'No matches'}</div>`;
     items = [...menu.querySelectorAll('button')];
     items.forEach((b, k) => { b.firstChild.textContent = list[k].text; if (list[k].sub) b.querySelector('.sn').textContent = '(' + list[k].sub + ')'; });
     menu.addEventListener('mousedown', e => e.preventDefault());
@@ -999,8 +1005,9 @@ select.ddn{display:none!important}
       const at = v => { const i = fold(v).indexOf(q); return i >= 0 ? i : alt.get(v).indexOf(q); };
       shown = all.filter(v => at(v) >= 0).sort((x, y) => at(x) - at(y)).slice(0, 40);
       if (shown.length === 1 && shown[0] === inp.value) { if (owner === inp) close(); return; }
-      open(inp, shown.map(t => { const m = t.match(/^(.*?)\s*·\s*(698[SNWC])$/); const sub = raw.get(t), x = sub && fold(sub) !== fold(m ? m[1] : t) ? sub : ''; return m ? { text: m[1], tag: m[2], sub: x } : { text: t, sub: x }; }), choose, -1);
+      open(inp, shown.map(t => { const m = t.match(/^(.*?)\s*·\s*(698[SNWC])$/); const sub = raw.get(t), x = sub && fold(sub) !== fold(m ? m[1] : t) ? sub : ''; return m ? { text: m[1], tag: m[2], sub: x } : { text: t, sub: x }; }), choose, -1, opts.length ? '' : 'Loading names…');
     };
+    inp._ddShow = show;
     inp.addEventListener('input', e => { if (e.isTrusted) show(); });
     inp.addEventListener('focus', show);
     inp.addEventListener('blur', () => setTimeout(() => { if (owner === inp && document.activeElement !== inp) close(); }, 120));
