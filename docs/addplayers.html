@@ -166,7 +166,7 @@ select.ddn{display:none!important}
   const pickName = () => { const v = $('nm').value.trim(), f = fold(v); if (!v) return; return ROSTER.find(([n, a]) => `${n} · ${a}` === v) || (f ? ROSTER.find(([n, , k]) => fold(n) === f || (k && fold(k) === f)) : ROSTER.find(([n]) => n === v)); };
   const signed = h => { const e = ev(); return h && e ? e.list.find(p => p.s === h[2]) : null; };
   function label() { const e = ev(), o = e && e.opts[opt], h = pickName(), was = signed(h); $('add').textContent = !o ? 'Add' : was ? `Update ${h[0]}'s picks` : `Add ${h ? h[0] : 'player'} as ${(o.emoji ? o.emoji + ' ' : '') + o.label}`; }
-  let shown = '';
+  let shown = '', drawnFor = '';
   function prefill() {
     const h = pickName(), was = signed(h), k = was ? was.s : '';
     if (k === shown) return label(); shown = k;
@@ -189,8 +189,9 @@ select.ddn{display:none!important}
     $('evs').innerHTML = EV.length ? EV.map(e => `<button type="button" class="${e.id === cur ? 'on' : ''}" data-e="${esc(e.id)}"><span class="t"><b>${esc(e.title)}</b><span class="m">${[e.shut ? 'Closed' : '', e.start ? when(e.start) : '', e.closes && !e.shut ? rel(e.closes) : ''].filter(Boolean).join(' · ') || e.list.filter(p => !p.w).length + ' signed up'}</span></span><span class="dot"></span></button>`).join('') : '<p class="m">No open sign-ups right now.</p>';
     const e = ev(); $('body').hidden = !e; if (!e) return;
     if (opt >= e.opts.length) opt = 0;
+    const keep = drawnFor === e.id ? [...$('qs').querySelectorAll('input:checked')].map(x => [x.dataset.j, x.value]) : []; drawnFor = e.id;
     $('ops').innerHTML = e.opts.map((o, i) => `<label><input type="radio" name="op" value="${i}"${i === opt ? ' checked' : ''}>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</label>`).join('');
-    qs(); list(); logs(); label();
+    qs(); keep.forEach(([j, v]) => { const x = $('qs').querySelector(`[data-j="${j}"][value="${v}"]`); if (x) x.checked = true; }); list(); logs(); label();
   }
   function qs() {
     const e = ev(), o = e && e.opts[opt];
@@ -248,7 +249,7 @@ select.ddn{display:none!important}
     if (was && was.o === opt && JSON.stringify(was.ans || []) === JSON.stringify(ans || [])) return done(false, 'Nothing to change', `${hit[0]} already has these picks.`);
     $('add').disabled = true;
     try {
-      const r = await call('h-add', { id: e.id, search: hit[2], opt, ...(ans ? { ans } : {}) }); EV = EV.map(x => x.id === e.id ? r.event : x); fresh = hit[2]; $('nm').value = ''; shown = ''; draw();
+      const r = await call('h-add', { id: e.id, search: hit[2], opt, ...(ans ? { ans } : {}) }); EV = EV.map(x => x.id === e.id ? r.event : x); fresh = hit[2]; $('nm').value = ''; shown = ''; drawnFor = ''; draw();
       const picks = ans ? o.qs.map((q, j) => ans[j].map(k => q.choices[k]).join(', ')).join(' · ') : '';
       done(true, was ? `${hit[0]}'s picks changed to ${(o.emoji ? o.emoji + ' ' : '') + o.label}` : `${hit[0]} (${hit[1]}) added as ${(o.emoji ? o.emoji + ' ' : '') + o.label}`, `${e.title}${picks ? ' · ' + picks : ''}`); $('nm').focus();
     } catch (x) { done(false, was ? 'Could not change their picks' : 'Could not add them', x.message); } finally { $('add').disabled = false; label(); }
