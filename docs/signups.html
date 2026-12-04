@@ -170,6 +170,12 @@ button:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.themebtn,.thm,.tabs *,.pltabs *,.ddm *
 .pill.off{background:var(--head);color:var(--dim)}
 .tally{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px}
 .tally span{font-size:12.5px;font-variant-numeric:tabular-nums;border-radius:8px;padding:3px 9px;font-weight:700}
+.hsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-weight:700;font-size:14px}
+.hsec>summary::-webkit-details-marker{display:none}
+.hsec>summary::before{content:"▸";color:var(--dim);transition:transform .15s}.hsec[open]>summary::before{transform:rotate(90deg)}
+.hsec>summary .m{font-weight:400}
+.hsec>summary:hover{background:var(--head)}
+.hsec>.trole{border-top:0;padding-top:4px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));border-top:1px solid var(--line)}
 .opt{padding:12px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
 .opt h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
@@ -622,10 +628,12 @@ select.ddn{display:none!important}
     const btn = (k, label, cls = '', i = '') => `<button type="button" class="sm ${cls}" data-${k}="${esc(e.id)}"${i ? ` data-i="${i}"` : ''}>${label}</button>`;
     return `<div class="card ev${edits.has(e.id) ? ' editing' : ''}" style="border-top:4px solid ${hex(e.color)}"><div class="evh"><div class="t"><h3>${esc(e.title)}</h3><div class="m">${esc(meta)}</div>${e.sheet && !hist ? `<div class="m sht${e.sheet.err ? ' bad' : ''}"><a href="${esc(e.sheet.url)}" target="_blank" rel="noopener">Google Sheet</a> · ${e.sheet.err ? esc(e.sheet.err) : e.sheet.wait ? `waiting: the tab still has “${esc(e.sheet.wait)}”. Clear the sheet tab to start` : e.sheet.at ? 'updated ' + esc(when(e.sheet.at)) : 'waiting for the first sign-up'}</div>` : ''}</div>
       ${e.repeat && !hist ? `<span class="pill rep">↻ ${e.repeat === '2w' ? 'Every 2 weeks' : 'Every week'}</span>` : ''}${e.remind && e.start && !hist ? `<span class="pill rep">🔔 ${e.remind >= 60 ? e.remind / 60 + ' h' : e.remind + ' min'} before</span>` : ''}<span class="pill${e.shut ? ' off' : ''}">${hist ? 'Done' : e.shut ? 'Closed' : 'Open'}</span></div>
-      <div class="tally">${tally}</div>${edits.has(e.id) ? editor(e, hist) : `<div class="opts">${cols}</div>`}${e.team ? teamBox(e) : ''}
+      <div class="tally">${tally}</div>${edits.has(e.id) ? editor(e, hist) : hist ? hsec(e, 'n', `Names <span class="m">${e.list.filter(p => !p.w).length}</span>`, `<div class="opts">${cols}</div>`) : `<div class="opts">${cols}</div>`}${e.team ? hist ? hsec(e, 'r', 'Discord roles', teamBox(e)) : teamBox(e) : ''}
       <div class="evf"><div class="grp">${btn('plist', 'Players &amp; activity', 'soft', 'users')}${hist ? btn('again', 'Post again', '', 'repeat') + btn('people', edits.has(e.id) ? 'Done' : 'Fix players', edits.has(e.id) ? 'pri' : '', edits.has(e.id) ? 'check' : 'edit') + btn('csv', 'Download CSV', '', 'down') + btn('copy', 'Copy as text', '', 'copy')
         : btn('edit', 'Edit post', '', 'pen') + btn('people', edits.has(e.id) ? 'Done editing' : 'Edit players', edits.has(e.id) ? 'pri' : '', edits.has(e.id) ? 'check' : 'edit') + btn('csv', 'Download CSV', '', 'down') + btn('copy', 'Copy as text', '', 'copy') + (e.shut ? '' : btn('close', 'Close now', '', 'lock'))}</div><div class="grp d">${(e.sheet ? btn('sclear', 'Clear sheet tab', 'danger', 'erase') : '') + btn('del', 'Delete', 'danger', 'trash')}</div></div></div>`;
   }
+  const hOpen = new Set();
+  const hsec = (e, k, title, body) => `<details class="hsec" data-hs="${esc(e.id + ':' + k)}"${hOpen.has(e.id + ':' + k) ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
   function teamBox(e) {
     const t = e.team;
     const ago = x => { const m = Math.round((Date.now() - x) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : when(x); };
@@ -648,7 +656,9 @@ select.ddn{display:none!important}
     const now = EV.filter(e => !past(e));
     $('evlist').innerHTML = now.length ? now.map(e => eventCard(e, false)).join('') : '<div class="card"><p class="none">No current sign-ups. Make one on New event.</p></div>';
     drawUnm();
-    if (EV.some(past)) drawHist();
+    const h = EV.some(e => past(e) && edits.has(e.id));
+    if (h || histEd) drawHist();
+    histEd = h;
   }
   function drawHist() {
     const q = $('hq').value.trim().toLowerCase(), old = EV.filter(past), hits = old.filter(e => !q || e.list.some(p => p.n.toLowerCase().includes(q)));
@@ -673,12 +683,15 @@ select.ddn{display:none!important}
   function text(e) {
     return [e.title + (e.start ? ' · ' + when(e.start) : ''), ...colsOf(e).map(c => { const o = e.opts[c.i], t = p => { const a = ansText(o, p.ans, c.skip); return a ? ` (${a})` : ''; }; return `${c.name.replace(/^\S+\s(?=\S)/u, m => /\p{Extended_Pictographic}/u.test(m) ? '' : m)} (${c.ps.length}): ${c.ps.map(p => p.n + t(p)).join(', ') || '-'}${c.wl.length ? ` · waitlist: ${c.wl.map(p => p.n).join(', ')}` : ''}`; })].join('\n');
   }
-  let rosterP = null;
+  let rosterP = null, histEd = false, rosterStale = false;
+  const fillRos = () => { $('rosterlist').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); };
+  try { const c = JSON.parse(localStorage.getItem('su:ros') || 'null'); if (Array.isArray(c) && c.length) { ROSTER = c; rosterStale = true; } } catch {}
   async function roster(n = 0) {
-    if (ROSTER) return;
+    if (ROSTER && !$('rosterlist').options.length) fillRos();
+    if (ROSTER && !rosterStale) return;
     if (rosterP && !n) return rosterP;
     rosterP = (async () => {
-      try { ROSTER = (await call('su-roster')).roster; $('rosterlist').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); const a = document.activeElement; if (a && a._ddShow) a._ddShow(); }
+      try { ROSTER = (await call('su-roster')).roster; rosterStale = false; try { localStorage.setItem('su:ros', JSON.stringify(ROSTER)); } catch {} fillRos(); const a = document.activeElement; if (a && a._ddShow) a._ddShow(); }
       catch { rosterP = null; if (n < 3) { await new Promise(r => setTimeout(r, 1500 * (n + 1))); return roster(n + 1); } }
     })();
     return rosterP;
@@ -757,6 +770,7 @@ select.ddn{display:none!important}
     }
   }
   $('evlist').onclick = listClick;
+  $('histlist').addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.hsec')) return; d.open ? hOpen.add(d.dataset.hs) : hOpen.delete(d.dataset.hs); }, true);
   $('unmlist').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.mt) return matchTo(b.dataset.from, b.dataset.mt, b.textContent.trim(), b);

@@ -226,8 +226,10 @@ select.ddn{display:none!important}
       draw(); prefill();
     } catch (x) { if (n < 2) setTimeout(() => load(n + 1), 1500 * (n + 1)); else toast(x.message); }
   }
+  const fillRos = () => { $('ros').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); const a = document.activeElement; if (a && a._ddShow) a._ddShow(); prefill(); };
   async function roster(n = 0) {
-    try { ROSTER = (await call('h-roster')).roster; $('ros').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); const a = document.activeElement; if (a && a._ddShow) a._ddShow(); prefill(); }
+    if (!n && !ROSTER.length) try { const c = JSON.parse(localStorage.getItem('ap:ros') || 'null'); if (Array.isArray(c) && c.length) { ROSTER = c; fillRos(); } } catch {}
+    try { ROSTER = (await call('h-roster')).roster; try { localStorage.setItem('ap:ros', JSON.stringify(ROSTER)); } catch {} fillRos(); }
     catch { if (n < 3) setTimeout(() => roster(n + 1), 1500 * (n + 1)); }
   }
   function askName(first) {

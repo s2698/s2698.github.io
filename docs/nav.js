@@ -76,7 +76,7 @@ showTab(viewFromAddress());
   const c = navigator.connection;
   if (c && c.saveData) return;
   const go = () => {
-    try { Last.warm(['/roster', '/search-names', '/schedule'].map(p => API_BASE + p), 10 * 60 * 1000); } catch {}
+    try { Last.warm(['/roster', '/search-names'].map(p => API_BASE + p), 10 * 60 * 1000); } catch {}
     prefetch(['player.html', 'who.js?v=7']);
   };
   const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1500));
