@@ -281,6 +281,7 @@ select.ddn{display:none!important}
 .ddm button.on{font-weight:700}
 .ddm button.on::after{content:"✓";margin-left:auto;color:var(--acc)}
 .ddm button .tag{margin-left:auto}.ddm button>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddm .sn{font-style:normal;color:var(--dim);font-size:12.5px;white-space:nowrap;flex:none}
 .ddm button small{color:var(--dim);margin-left:auto;font-size:12px}
 .ddm .none{padding:8px 10px;color:var(--dim);font-size:13px}
 [hidden]{display:none!important}
@@ -556,7 +557,7 @@ select.ddn{display:none!important}
     if (!r.ok) { const e = Object.assign(new Error(j.error || 'The Worker answered ' + r.status), { status: r.status }); if (r.status === 403) locked(e.message); throw e; }
     return j;
   }
-  let EV = [], TPL = [], CFG = null, ROSTER = null, cur = null, editing = null, edits = new Set(), ansEd = null;
+  let EV = [], TPL = [], CFG = null, ROSTER = null, cur = null, editing = null, edits = new Set(), ansEd = null, rpEd = null;
 
   function locked(msg) { set('su:pass', ''); $('main').hidden = true; $('tabs').hidden = true; $('lock').hidden = false; $('lockerr').textContent = msg || ''; $('pass').focus(); }
   function show(t) {
@@ -599,7 +600,7 @@ select.ddn{display:none!important}
     const mv = p => `<label class="pe-mv">Move to<select data-mv="${esc(e.id)}" data-s="${esc(p.s)}">${e.opts.map((x, k) => `<option value="${k}"${k === p.o ? ' selected' : ''}>${esc((x.emoji ? x.emoji + ' ' : '') + x.label)}</option>`).join('')}</select></label>`;
     const row = (p, wl, k) => { const o = e.opts[p.o] || {}, ans = (o.qs || []).map((qq, j) => pickTxt(o, p, j)).filter(Boolean), open = ansEd && ansEd.id === e.id && ansEd.s === p.s;
       return `<div class="pe-r${wl ? ' wl' : ''}${open ? ' open' : ''}" data-pn="${esc(fold(p.n + ' ' + (p.dn || '') + ' ' + (p.du || '') + ' ' + (String(p.s || '').startsWith('dc:') ? '' : p.s || '')))}"><div class="pe-who"><span class="pe-n" title="${esc(p.n)}">${wl ? k + 1 + '. ' : ''}${esc(p.n)}</span>${atag(p)}${ans.length ? `<div class="pe-ans">${ans.map(a => `<i>${esc(a)}</i>`).join('')}</div>` : ''}</div>
-        <div class="pe-act">${mv(p)}${o.qs ? `<button type="button" class="sm" data-i="list" data-aed="${esc(e.id)}" data-s="${esc(p.s)}">${open ? 'Editing…' : 'Answers'}</button>` : ''}<button type="button" class="sm danger" data-i="x" data-rm="${esc(e.id)}" data-s="${esc(p.s)}" data-n="${esc(p.n)}">Remove</button></div>${open ? ansEditor(e) : ''}</div>`; };
+        <div class="pe-act">${mv(p)}${o.qs ? `<button type="button" class="sm" data-i="list" data-aed="${esc(e.id)}" data-s="${esc(p.s)}">${open ? 'Editing…' : 'Answers'}</button>` : ''}<button type="button" class="sm" data-i="users" data-rped="${esc(e.id)}" data-s="${esc(p.s)}">${rpEd && rpEd.id === e.id && rpEd.s === p.s ? 'Changing…' : 'Change player'}</button><button type="button" class="sm danger" data-i="x" data-rm="${esc(e.id)}" data-s="${esc(p.s)}" data-n="${esc(p.n)}">Remove</button></div>${open ? ansEditor(e) : ''}${rpEd && rpEd.id === e.id && rpEd.s === p.s ? `<div class="ansed"><h5>Change ${esc(p.n)} to another player</h5><p class="m">Moves this sign-up, its Discord account and picks to the player you choose. Use it when someone was signed up as the wrong person.</p><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-rpq="${esc(e.id)}"><button type="button" class="sm pri" data-i="check" data-rpgo="${esc(e.id)}" data-s="${esc(p.s)}">Change</button><button type="button" class="sm" data-i="x" data-rpno="${esc(e.id)}">Cancel</button></div></div>` : ''}</div>`; };
     const groups = e.opts.map((o, i) => { const ps = sortP(e.list.filter(p => p.o === i && !p.w)), wl = e.list.filter(p => p.o === i && p.w).sort((a, b) => a.at - b.at);
       return `<section class="pe-g"><h4><span>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</span><b>${ps.length}${o.max ? ' / ' + o.max : ''}${wl.length ? ` · ${wl.length} waiting` : ''}</b></h4>${ps.length ? ps.map(p => row(p)).join('') : '<p class="pe-none">Nobody yet</p>'}${wl.length ? `<div class="pe-sub">Waitlist</div>${wl.map((p, k) => row(p, true, k)).join('')}` : ''}</section>`; }).join('');
     return `<div class="pe"><div class="pe-add"><div class="pe-done"><div class="pe-h">Add a player</div></div><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-addname="${esc(e.id)}"><select data-addopt="${esc(e.id)}">${e.opts.map((o, k) => `<option value="${k}"${k === (addOpt[e.id] || 0) ? ' selected' : ''}>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</option>`).join('')}</select><button type="button" class="pri" data-i="plus" data-add="${esc(e.id)}">Add</button></div>
@@ -679,7 +680,7 @@ select.ddn{display:none!important}
   }
   async function listClick(e) {
     const b = e.target.closest('button'); if (!b) return;
-    const d = b.dataset, id = d.sclear || d.edit || d.people || d.csv || d.copy || d.close || d.del || d.again || d.add || d.rm || d.aed || d.asave || d.acancel || d.plist || d.rsync, ev = byId(id);
+    const d = b.dataset, id = d.sclear || d.edit || d.people || d.csv || d.copy || d.close || d.del || d.again || d.add || d.rm || d.aed || d.asave || d.acancel || d.plist || d.rsync || d.rped || d.rpgo || d.rpno, ev = byId(id);
     if (d.plist) return players(ev);
     if (d.rsync) { b.disabled = true; try { await call('su-roles', { id }); toast('Roles synced'); load(); } catch (x) { toast(x.message); b.disabled = false; } return; }
     if (!ev) return;
@@ -691,6 +692,18 @@ select.ddn{display:none!important}
     if (d.rm && await ask({ title: `Remove ${d.n}?`, text: `They come off “${ev.title}” and the Discord post.`, ok: 'Remove', danger: true })) player(id, { act: 'remove', search: d.s }, 'Removed');
     if (d.aed) { ansEd = ansEd && ansEd.id === id && ansEd.s === d.s ? null : { id, s: d.s }; drawEvents(); }
     if (d.acancel) { ansEd = null; drawEvents(); }
+    if (d.rped) { rpEd = rpEd && rpEd.id === id && rpEd.s === d.s ? null : { id, s: d.s }; drawEvents(); roster(); const q = document.querySelector(`[data-rpq="${CSS.escape(id)}"]`); if (q) q.focus(); }
+    if (d.rpno) { rpEd = null; drawEvents(); }
+    if (d.rpgo) {
+      const v = (document.querySelector(`[data-rpq="${CSS.escape(id)}"]`) || {}).value || '', t = v.trim(), ft = fold(t);
+      const hit = ROSTER && t && (ROSTER.find(([n, a]) => `${n} · ${a}` === t) || (ft ? ROSTER.find(([n, , k]) => fold(n) === ft || (k && fold(k) === ft)) : ROSTER.find(([n]) => n === t)));
+      if (!hit) return toast('Pick a name from the list');
+      if (hit[2] === d.s) return toast(`That's already ${hit[0]}`);
+      const was = ev.list.find(x => x.s === d.s);
+      b.disabled = true;
+      try { const r = await call('su-rematch', { id, from: d.s, to: hit[2] }); EV = EV.map(x => x.id === id ? r.event : x); rpEd = null; drawEvents(); toast(`${was ? was.n : 'Sign-up'} changed to ${hit[0]} (${hit[1]})`); }
+      catch (x) { toast(x.message); b.disabled = false; }
+    }
     if (d.asave) {
       const p = ev.list.find(x => x.s === ansEd.s), o = ev.opts[p.o], box = b.closest('.ansed');
       const ans = o.qs.map((q, j) => [...box.querySelectorAll(`[data-aj="${j}"]:checked`)].map(x => Number(x.value)));
@@ -911,7 +924,7 @@ select.ddn{display:none!important}
   function place() {
     if (!menu || !owner) return;
     const r = owner.getBoundingClientRect(), vh = innerHeight, w = Math.max(r.width, 180), room = vh - r.bottom - 8;
-    const nar = owner.tagName === 'INPUT'; menu.style.minWidth = (nar ? Math.min(r.width, 240) : w) + 'px'; menu.style.maxWidth = Math.min(nar ? 320 : 420, innerWidth - 16) + 'px';
+    const nar = owner.tagName === 'INPUT'; menu.style.minWidth = Math.min(nar ? Math.max(r.width, 300) : w, innerWidth - 16) + 'px'; menu.style.maxWidth = Math.min(nar ? 460 : 420, innerWidth - 16) + 'px';
     menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px';
     const h = Math.min(menu.scrollHeight, 280);
     if (nar) { menu.style.bottom = ''; menu.style.top = (r.bottom + 4) + 'px'; menu.style.maxHeight = Math.max(120, Math.min(280, room)) + 'px'; return; }
@@ -926,9 +939,9 @@ select.ddn{display:none!important}
     close();
     owner = el; pick = onPick; el.classList.add('open');
     menu = document.createElement('div'); menu.className = 'ddm'; menu.setAttribute('role', 'listbox');
-    menu.innerHTML = list.length ? list.map((o, k) => `<button type="button" role="option" data-k="${k}"${o.dis ? ' disabled' : ''} class="${k === sel ? 'on' : ''}"><span></span>${/^698[SNWC]$/.test(o.tag || '') ? `<i class="tag t${o.tag}">${o.tag}</i>` : ''}</button>`).join('') : '<div class="none">No matches</div>';
+    menu.innerHTML = list.length ? list.map((o, k) => `<button type="button" role="option" data-k="${k}"${o.dis ? ' disabled' : ''} class="${k === sel ? 'on' : ''}"><span></span>${o.sub ? '<em class="sn"></em>' : ''}${/^698[SNWC]$/.test(o.tag || '') ? `<i class="tag t${o.tag}">${o.tag}</i>` : ''}</button>`).join('') : '<div class="none">No matches</div>';
     items = [...menu.querySelectorAll('button')];
-    items.forEach((b, k) => { b.firstChild.textContent = list[k].text; });
+    items.forEach((b, k) => { b.firstChild.textContent = list[k].text; if (list[k].sub) b.querySelector('.sn').textContent = '(' + list[k].sub + ')'; });
     menu.addEventListener('mousedown', e => e.preventDefault());
     menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const f = pick, k = +b.dataset.k; close(); f(k); });
     document.body.appendChild(menu); place(); mark(sel >= 0 ? sel : -1);
@@ -971,12 +984,12 @@ select.ddn{display:none!important}
     const fold = v => String(v || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
     const choose = k => { inp.value = shown[k]; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.focus(); close(); };
     const show = () => {
-      const q = fold(inp.value), opts = src ? [...src.options] : [], alt = new Map(opts.map(o => [o.value, fold(o.dataset.s)])), all = opts.map(o => o.value);
+      const q = fold(inp.value), opts = src ? [...src.options] : [], alt = new Map(opts.map(o => [o.value, fold(o.dataset.s)])), raw = new Map(opts.map(o => [o.value, o.dataset.s || ''])), all = opts.map(o => o.value);
       if (!q) { if (owner === inp) close(); return; }
       const at = v => { const i = fold(v).indexOf(q); return i >= 0 ? i : alt.get(v).indexOf(q); };
       shown = all.filter(v => at(v) >= 0).sort((x, y) => at(x) - at(y)).slice(0, 40);
       if (shown.length === 1 && shown[0] === inp.value) { if (owner === inp) close(); return; }
-      open(inp, shown.map(t => { const m = t.match(/^(.*?)\s*·\s*(698[SNWC])$/); return m ? { text: m[1], tag: m[2] } : { text: t }; }), choose, -1);
+      open(inp, shown.map(t => { const m = t.match(/^(.*?)\s*·\s*(698[SNWC])$/); const sub = raw.get(t), x = sub && fold(sub) !== fold(m ? m[1] : t) ? sub : ''; return m ? { text: m[1], tag: m[2], sub: x } : { text: t, sub: x }; }), choose, -1);
     };
     inp.addEventListener('input', e => { if (e.isTrusted) show(); });
     inp.addEventListener('focus', show);
