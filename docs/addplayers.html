@@ -266,7 +266,7 @@ select.ddn{display:none!important}
   function place() {
     if (!menu || !owner) return;
     const r = owner.getBoundingClientRect(), vh = innerHeight, w = Math.max(r.width, 180), room = vh - r.bottom - 8;
-    const nar = owner.tagName === 'INPUT'; menu.style.minWidth = Math.min(nar ? Math.max(r.width, 300) : w, innerWidth - 16) + 'px'; menu.style.maxWidth = Math.min(nar ? 460 : 420, innerWidth - 16) + 'px';
+    const nar = owner.tagName === 'INPUT'; menu.style.minWidth = Math.min(nar ? Math.max(Math.min(r.width, 360), 280) : w, innerWidth - 16) + 'px'; menu.style.maxWidth = Math.min(nar ? 460 : 420, innerWidth - 16) + 'px';
     menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px';
     const h = Math.min(menu.scrollHeight, 280);
     if (nar) { menu.style.bottom = ''; menu.style.top = (r.bottom + 4) + 'px'; menu.style.maxHeight = Math.max(120, Math.min(280, room)) + 'px'; return; }
