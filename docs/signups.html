@@ -97,6 +97,7 @@ button:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.themebtn,.thm,.tabs *,.pltabs *,.ddm *
 .names .ed{display:none;border:0;background:none;color:var(--acc);padding:0 2px;font-size:14px}
 .editing .names .ed{display:inline-block}
 .pe{border-top:1px solid var(--line)}
+.pe-fix{margin:0;padding:12px 16px;background:var(--head);border-bottom:1px solid var(--line)}
 .pe-add{padding:14px 16px;background:var(--head);border-bottom:1px solid var(--line)}
 .pe-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:0 0 8px}
 .pe-addrow{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:8px;align-items:center}
@@ -448,13 +449,13 @@ select.ddn{display:none!important}
     try { const r = await call('su-match', { from, to }); toast(r.sheet === true ? `Matched to ${label}` : `Matched to ${label}, but the roster sheet wasn't updated: ${r.sheet}`); await load(); } catch (x) { toast(x.message); if (b) b.disabled = false; }
   }
   const past = e => e.shut && (!e.start || e.start + 6 * 3600e3 < Date.now());
-  function ask({ title, text = '', ok = 'OK', danger = false, input = null, check = null, check2 = null }) {
+  function ask({ title, text = '', ok = 'OK', danger = false, input = null, check = null, check2 = null, checked = true }) {
     return new Promise(done => {
       const d = $('dlg'), i = $('dlgi');
       $('dlgt').textContent = title; $('dlgp').textContent = text; $('dlgp').hidden = !text;
       $('dlgok').textContent = ok; $('dlgok').classList.toggle('bad', danger);
       i.hidden = input == null; if (input != null) i.value = input;
-      $('dlgc').hidden = check == null; if (check != null) { $('dlgcl').textContent = check; $('dlgcb').checked = true; }
+      $('dlgc').hidden = check == null; if (check != null) { $('dlgcl').textContent = check; $('dlgcb').checked = checked; }
       $('dlgc2').hidden = check2 == null; if (check2 != null) { $('dlgcl2').textContent = check2; $('dlgcb2').checked = true; }
       i.disabled = false; $('dlgcb').onchange = () => { if (input != null && check != null) i.disabled = !$('dlgcb').checked; };
       d.hidden = false; (input != null ? i : $('dlgok')).focus();
@@ -471,7 +472,7 @@ select.ddn{display:none!important}
     plEv = e; plView = 'p'; lgLog = null; lgKind = 'all'; $('plt').textContent = e.title; $('plq').value = ''; drawPl(); $('pl').hidden = false; $('plq').focus();
   }
   const LGK = [['all', 'All'], ['cancel', 'Cancellations'], ['name', 'Name changes'], ['join', 'Sign-ups'], ['move', 'Switches & picks'], ['site', 'Admin changes'], ['acct', 'Discord accounts']];
-  const lgIs = (x, k) => k === 'all' || (k === 'cancel' ? ['cancel', 'notme'].includes(x.k) : k === 'name' ? ['name', 'match'].includes(x.k) : k === 'join' ? ['join', 'add', 'alt', 'dup'].includes(x.k) : k === 'move' ? ['move', 'ans', 'promote'].includes(x.k) : ['site', 'officer', 'helper'].includes(x.by));
+  const lgIs = (x, k) => k === 'all' || (k === 'cancel' ? ['cancel', 'notme'].includes(x.k) : k === 'name' ? ['name', 'match', 'dcmove'].includes(x.k) : k === 'join' ? ['join', 'add', 'alt', 'dup'].includes(x.k) : k === 'move' ? ['move', 'ans', 'promote'].includes(x.k) : ['site', 'officer', 'helper'].includes(x.by));
   function lgWhat(x) {
     const opt = `<b>${esc(x.w || '')}</b>`, picks = x.x ? ` (${esc(x.x)})` : '', was = esc(x.f || '');
     const only = x.f && x.w && x.f.startsWith(x.w + ' · ') ? esc(x.f.slice(x.w.length + 3)) : was;
@@ -485,6 +486,7 @@ select.ddn{display:none!important}
       remove: x.by === 'helper' ? `${esc(x.who || 'Someone')} removed them on the Add players page (was ${opt}${picks})` : `An admin removed them from ${opt}${picks}`,
       promote: x.c ? `A spot opened up in <b>${esc(x.c)}</b>, so they moved off its waitlist` : `A spot opened up, so they moved off the waitlist into ${opt}`,
       name: `Changed their name from <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span>`,
+      dcmove: `An admin moved the Discord account from <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span>`,
       match: `An admin matched <span class="nm">${was}</span> to <span class="nm">${esc(x.n)}</span> on the roster`,
       towl: `Put on the waitlist for <b>${esc(x.c || '')}</b>, which was already full`,
       alt: `Added another account (ALT) for ${opt}${picks}${x.m ? `<span class="by">Main account: ${esc(x.m)}</span>` : ''}`,
@@ -497,7 +499,7 @@ select.ddn{display:none!important}
   function lgAccts(q) {
     const by = new Map();
     for (const x of lgLog) { const k = x.du || (x.dn ? 'n:' + x.dn : ''); if (!k) continue; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
-    return [...by.values()].filter(l => l.some(x => ['name', 'alt', 'dup', 'match'].includes(x.k)))
+    return [...by.values()].filter(l => l.some(x => ['name', 'alt', 'dup', 'match', 'dcmove'].includes(x.k)))
       .filter(l => !q || l.some(x => [x.n, x.f, x.dn, x.du].some(v => fold(v).includes(q))))
       .sort((a, b) => b[b.length - 1].t - a[a.length - 1].t);
   }
@@ -506,7 +508,7 @@ select.ddn{display:none!important}
     $('pln').textContent = all ? `${list.length} of ${all} Discord accounts changed a name, added an ALT or clashed with another account` : 'No Discord account has changed a name, added an ALT or clashed with another account yet.';
     $('plh').innerHTML = '';
     $('plb').innerHTML = list.length ? `<tr><td colspan="6" class="acw">${list.map(l => {
-      const last = l[l.length - 1], gone = new Set(l.filter(x => ['name', 'match'].includes(x.k)).map(x => x.f)), names = new Set(l.map(x => x.n).filter(n => n && !gone.has(n)));
+      const last = l[l.length - 1], gone = new Set(l.filter(x => ['name', 'match', 'dcmove'].includes(x.k)).map(x => x.f)), names = new Set(l.map(x => x.n).filter(n => n && !gone.has(n)));
       const alts = l.filter(x => x.k === 'alt' || x.alt).length, dup = l.some(x => x.k === 'dup'), ren = l.some(x => x.k === 'name');
       return `<div class="acct"><h4>${esc(last.du || last.dn)}<span class="m">${last.du && last.dn ? ` · nickname ${esc(last.dn)}` : ''} · ${names.size} player${names.size === 1 ? '' : 's'}</span>${dup ? '<span class="flg">Clashed with another account</span>' : ''}${alts ? `<span class="alt">${alts} ALT${alts === 1 ? '' : 's'}</span>` : ''}${ren ? '<span class="alt">Changed name</span>' : ''}</h4><ul>${l.map(x => `<li><time>${esc(when(x.t))}</time><span class="lgw"><b>${esc(x.n)}</b> ${x.a ? `<i class="tag t${esc(x.a)}">${esc(x.a)}</i>` : ''} · ${lgWhat(x)}</span></li>`).join('')}</ul></div>`;
     }).join('')}</td></tr>` : (all ? '<tr><td colspan="6" class="dimc">No accounts match that.</td></tr>' : '');
@@ -603,7 +605,7 @@ select.ddn{display:none!important}
         <div class="pe-act">${fix ? '' : mv(p)}${o.qs && !fix ? `<button type="button" class="sm" data-i="list" data-aed="${esc(e.id)}" data-s="${esc(p.s)}">${open ? 'Editing…' : 'Answers'}</button>` : ''}<button type="button" class="sm" data-i="users" data-rped="${esc(e.id)}" data-s="${esc(p.s)}">${rpEd && rpEd.id === e.id && rpEd.s === p.s ? 'Changing…' : 'Change player'}</button>${fix ? '' : `<button type="button" class="sm danger" data-i="x" data-rm="${esc(e.id)}" data-s="${esc(p.s)}" data-n="${esc(p.n)}">Remove</button>`}</div>${open ? ansEditor(e) : ''}${rpEd && rpEd.id === e.id && rpEd.s === p.s ? `<div class="ansed"><h5>Change ${esc(p.n)} to another player</h5><p class="m">Moves this sign-up, its Discord account and picks to the player you choose. Use it when someone was signed up as the wrong person.</p><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-rpq="${esc(e.id)}"><button type="button" class="sm pri" data-i="check" data-rpgo="${esc(e.id)}" data-s="${esc(p.s)}">Change</button><button type="button" class="sm" data-i="x" data-rpno="${esc(e.id)}">Cancel</button></div></div>` : ''}</div>`; };
     const groups = e.opts.map((o, i) => { const ps = sortP(e.list.filter(p => p.o === i && !p.w)), wl = e.list.filter(p => p.o === i && p.w).sort((a, b) => a.at - b.at);
       return `<section class="pe-g"><h4><span>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</span><b>${ps.length}${o.max ? ' / ' + o.max : ''}${wl.length ? ` · ${wl.length} waiting` : ''}</b></h4>${ps.length ? ps.map(p => row(p)).join('') : '<p class="pe-none">Nobody yet</p>'}${wl.length ? `<div class="pe-sub">Waitlist</div>${wl.map((p, k) => row(p, true, k)).join('')}` : ''}</section>`; }).join('');
-    return `<div class="pe">${fix ? '<p class="m">This event is in History, so you can only change who a sign-up belongs to. Use Add players to add someone.</p>' : `<div class="pe-add"><div class="pe-done"><div class="pe-h">Add a player</div></div><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-addname="${esc(e.id)}"><select data-addopt="${esc(e.id)}">${e.opts.map((o, k) => `<option value="${k}"${k === (addOpt[e.id] || 0) ? ' selected' : ''}>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</option>`).join('')}</select><button type="button" class="pri" data-i="plus" data-add="${esc(e.id)}">Add</button></div>
+    return `<div class="pe">${fix ? '<p class="m pe-fix">This event is in History, so you can only change who a sign-up belongs to. Use Add players to add someone.</p>' : `<div class="pe-add"><div class="pe-done"><div class="pe-h">Add a player</div></div><div class="pe-addrow"><input type="text" list="rosterlist" placeholder="Search the roster…" data-addname="${esc(e.id)}"><select data-addopt="${esc(e.id)}">${e.opts.map((o, k) => `<option value="${k}"${k === (addOpt[e.id] || 0) ? ' selected' : ''}>${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}</option>`).join('')}</select><button type="button" class="pri" data-i="plus" data-add="${esc(e.id)}">Add</button></div>
       <div class="pe-addq ansed" data-addq="${esc(e.id)}">${addQs(e, addOpt[e.id] || 0)}</div>
       <p class="m">Pick the name, the option and any answers, then press Add. Every change updates the Discord post.</p></div>`}
       <div class="pe-tools"><input type="search" placeholder="Find a signed-up player…" data-pq="${esc(e.id)}"><span class="m">${e.list.length} signed up</span></div>${groups}</div>`;
@@ -700,9 +702,15 @@ select.ddn{display:none!important}
       const hit = ROSTER && t && (ROSTER.find(([n, a]) => `${n} · ${a}` === t) || (ft ? ROSTER.find(([n, , k]) => fold(n) === ft || (k && fold(k) === ft)) : ROSTER.find(([n]) => n === t)));
       if (!hit) return toast('Pick a name from the list');
       if (hit[2] === d.s) return toast(`That's already ${hit[0]}`);
-      const was = ev.list.find(x => x.s === d.s);
+      const was = ev.list.find(x => x.s === d.s), there = ev.list.find(x => x.s === hit[2]);
+      let only = false;
+      if (there) {
+        const c = await ask({ title: `${hit[0]} is already signed up`, text: `Move only the Discord account: ${hit[0]} gets ${was ? was.n : 'this sign-up'}'s Discord account, and both keep their own picks. ${was ? was.n : 'The other sign-up'} stays signed up with no Discord account.`, ok: 'Move Discord account', check: `Merge instead: ${hit[0]} takes ${was ? was.n : 'this sign-up'}'s picks and ${was ? was.n : 'that sign-up'} is removed`, checked: false });
+        if (!c) return;
+        only = !c.checked;
+      }
       b.disabled = true;
-      try { const r = await call('su-rematch', { id, from: d.s, to: hit[2] }); EV = EV.map(x => x.id === id ? r.event : x); rpEd = null; drawEvents(); toast(`${was ? was.n : 'Sign-up'} changed to ${hit[0]} (${hit[1]})`); }
+      try { const r = await call('su-rematch', { id, from: d.s, to: hit[2], only }); EV = EV.map(x => x.id === id ? r.event : x); rpEd = null; drawEvents(); toast(only ? `Discord account moved from ${was ? was.n : 'sign-up'} to ${hit[0]}` : `${was ? was.n : 'Sign-up'} changed to ${hit[0]} (${hit[1]})`); }
       catch (x) { toast(x.message); b.disabled = false; }
     }
     if (d.asave) {
