@@ -163,7 +163,15 @@ select.ddn{display:none!important}
   const rel = t => { const h = (t - Date.now()) / 36e5; return h <= 0 ? 'closed' : h >= 36 ? `closes in ${Math.round(h / 24)} days` : h >= 1 ? `closes in ${Math.round(h)} h` : `closes in ${Math.max(1, Math.round(h * 60))} min`; };
   let EV = [], ROSTER = [], openG = new Set(), cur = get('ap:ev'), me = get('ap:who'), fresh = '', opt = 0, doneT;
   const pickName = () => { const v = $('nm').value.trim(), f = fold(v); if (!v) return; return ROSTER.find(([n, a]) => `${n} · ${a}` === v) || (f ? ROSTER.find(([n, , k]) => fold(n) === f || (k && fold(k) === f)) : ROSTER.find(([n]) => n === v)); };
-  function label() { const e = ev(), o = e && e.opts[opt], h = pickName(); $('add').textContent = o ? `Add ${h ? h[0] : 'player'} as ${(o.emoji ? o.emoji + ' ' : '') + o.label}` : 'Add'; }
+  const signed = h => { const e = ev(); return h && e ? e.list.find(p => p.s === h[2]) : null; };
+  function label() { const e = ev(), o = e && e.opts[opt], h = pickName(), was = signed(h); $('add').textContent = !o ? 'Add' : was ? `Update ${h[0]}'s picks` : `Add ${h ? h[0] : 'player'} as ${(o.emoji ? o.emoji + ' ' : '') + o.label}`; }
+  let shown = '';
+  function prefill() {
+    const h = pickName(), was = signed(h), k = was ? was.s : '';
+    if (k === shown) return label(); shown = k;
+    if (was) { opt = was.o; document.querySelectorAll('#ops input').forEach(x => { x.checked = Number(x.value) === opt; }); qs(); (was.ans || []).forEach((ks, j) => ks.forEach(c => { const x = $('qs').querySelector(`[data-j="${j}"][value="${c}"]`); if (x) x.checked = true; })); }
+    label();
+  }
   function done(ok, title, sub) {
     const d = $('done'); d.className = 'done' + (ok ? '' : ' bad'); d.innerHTML = `<span class="ic">${ok ? '✅' : '⚠️'}</span><div><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`; d.hidden = false;
     clearTimeout(doneT); if (ok) doneT = setTimeout(() => { d.hidden = true; }, 8000);
@@ -226,23 +234,23 @@ select.ddn{display:none!important}
   $('refresh').onclick = load;
   $('evs').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; cur = b.dataset.e; set('ap:ev', cur); $('pq').value = ''; draw(); };
   $('ops').onchange = e => { opt = Number(e.target.value) || 0; qs(); label(); };
-  $('nm').addEventListener('input', label); $('nm').addEventListener('change', label);
+  $('nm').addEventListener('input', prefill); $('nm').addEventListener('change', prefill);
   $('pq').oninput = list;
   $('list').addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.og') || $('pq').value.trim()) return; const k = cur + ':' + d.dataset.g; d.open ? openG.add(k) : openG.delete(k); }, true);
   $('add').onclick = async () => {
     const e = ev(), hit = pickName();
     if (!hit) return done(false, 'Pick a name from the list', 'Type part of their name, then choose them from the suggestions.');
-    if (e.list.some(p => p.s === hit[2])) return done(false, `${hit[0]} is already signed up`, 'Remove them below first if they need changing.');
-    const o = e.opts[opt];
+    const was = signed(hit), o = e.opts[opt];
     const ans = o.qs.length ? o.qs.map((q, j) => [...$('qs').querySelectorAll(`[data-j="${j}"]:checked`)].map(x => Number(x.value))) : undefined;
     const miss = ans && o.qs.find((q, j) => !ans[j].length);
     if (miss) return done(false, 'One answer is missing', `Pick an answer for “${miss.q}”.`);
+    if (was && was.o === opt && JSON.stringify(was.ans || []) === JSON.stringify(ans || [])) return done(false, 'Nothing to change', `${hit[0]} already has these picks.`);
     $('add').disabled = true;
     try {
-      const r = await call('h-add', { id: e.id, search: hit[2], opt, ...(ans ? { ans } : {}) }); EV = EV.map(x => x.id === e.id ? r.event : x); fresh = hit[2]; $('nm').value = ''; draw();
+      const r = await call('h-add', { id: e.id, search: hit[2], opt, ...(ans ? { ans } : {}) }); EV = EV.map(x => x.id === e.id ? r.event : x); fresh = hit[2]; $('nm').value = ''; shown = ''; draw();
       const picks = ans ? o.qs.map((q, j) => ans[j].map(k => q.choices[k]).join(', ')).join(' · ') : '';
-      done(true, `${hit[0]} (${hit[1]}) added as ${(o.emoji ? o.emoji + ' ' : '') + o.label}`, `${e.title}${picks ? ' · ' + picks : ''}`); $('nm').focus();
-    } catch (x) { done(false, 'Could not add them', x.message); } finally { $('add').disabled = false; label(); }
+      done(true, was ? `${hit[0]}'s picks changed to ${(o.emoji ? o.emoji + ' ' : '') + o.label}` : `${hit[0]} (${hit[1]}) added as ${(o.emoji ? o.emoji + ' ' : '') + o.label}`, `${e.title}${picks ? ' · ' + picks : ''}`); $('nm').focus();
+    } catch (x) { done(false, was ? 'Could not change their picks' : 'Could not add them', x.message); } finally { $('add').disabled = false; label(); }
   };
 
   addEventListener('keydown', e => { if (e.key === 'Escape') { $('conf').hidden = true; if (me) $('ask').hidden = true; } });
