@@ -169,7 +169,9 @@ select.ddn{display:none!important}
   let shown = '', drawnFor = '';
   function prefill() {
     const h = pickName(), was = signed(h), k = was ? was.s : '';
-    if (k === shown) return label(); shown = k;
+    if (k === shown) return label();
+    const had = shown; shown = k;
+    if (had && !was) { opt = 0; document.querySelectorAll('#ops input').forEach(x => { x.checked = Number(x.value) === opt; }); qs(); }
     if (was) { opt = was.o; document.querySelectorAll('#ops input').forEach(x => { x.checked = Number(x.value) === opt; }); qs(); (was.ans || []).forEach((ks, j) => ks.forEach(c => { const x = $('qs').querySelector(`[data-j="${j}"][value="${c}"]`); if (x) x.checked = true; })); }
     label();
   }
