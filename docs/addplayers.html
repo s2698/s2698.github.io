@@ -227,10 +227,17 @@ select.ddn{display:none!important}
     } catch (x) { if (n < 2) setTimeout(() => load(n + 1), 1500 * (n + 1)); else toast(x.message); }
   }
   const fillRos = () => { $('ros').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); const a = document.activeElement; if (a && a._ddShow) a._ddShow(); prefill(); };
-  async function roster(n = 0) {
+  let rosP = null, rosAt = 0;
+  document.addEventListener('ddneed', () => roster());
+  function roster(n = 0) {
+    if (rosP && !n) return rosP;
+    rosP = rosterGo(n).finally(() => { rosP = null; });
+    return rosP;
+  }
+  async function rosterGo(n) {
     if (!n && !ROSTER.length) try { const c = JSON.parse(localStorage.getItem('ap:ros') || 'null'); if (Array.isArray(c) && c.length) { ROSTER = c; fillRos(); } } catch {}
-    try { ROSTER = (await call('h-roster')).roster; try { localStorage.setItem('ap:ros', JSON.stringify(ROSTER)); } catch {} fillRos(); }
-    catch { if (n < 3) setTimeout(() => roster(n + 1), 1500 * (n + 1)); }
+    try { ROSTER = (await call('h-roster')).roster; rosAt = Date.now(); try { localStorage.setItem('ap:ros', JSON.stringify(ROSTER)); } catch {} fillRos(); }
+    catch { if (n < 3) { await new Promise(r => setTimeout(r, 1500 * (n + 1))); return rosterGo(n + 1); } }
   }
   function askName(first) {
     $('ask').hidden = false; $('askno').hidden = first; $('who').value = me; $('who').focus();
@@ -263,7 +270,7 @@ select.ddn{display:none!important}
   };
 
   addEventListener('keydown', e => { if (e.key === 'Escape') { $('conf').hidden = true; if (me) $('ask').hidden = true; } });
-  addEventListener('visibilitychange', () => { if (!document.hidden && me) load(); });
+  addEventListener('visibilitychange', () => { if (!document.hidden && me) { load(); if (!rosAt || Date.now() - rosAt > 30 * 60e3) roster(); } });
   if (me) start(); else askName(true);
 })();
 </script>
@@ -336,6 +343,7 @@ select.ddn{display:none!important}
     const show = () => {
       const q = fold(inp.value), opts = src ? [...src.options] : [], alt = new Map(opts.map(o => [o.value, fold(o.dataset.s)])), raw = new Map(opts.map(o => [o.value, o.dataset.s || ''])), all = opts.map(o => o.value);
       if (!q) { if (owner === inp) close(); return; }
+      if (!opts.length) inp.dispatchEvent(new CustomEvent('ddneed', { bubbles: true }));
       const at = v => { const i = fold(v).indexOf(q); return i >= 0 ? i : alt.get(v).indexOf(q); };
       shown = all.filter(v => at(v) >= 0).sort((x, y) => at(x) - at(y)).slice(0, 40);
       if (shown.length === 1 && shown[0] === inp.value) { if (owner === inp) close(); return; }

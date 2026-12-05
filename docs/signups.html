@@ -684,6 +684,7 @@ select.ddn{display:none!important}
     return [e.title + (e.start ? ' · ' + when(e.start) : ''), ...colsOf(e).map(c => { const o = e.opts[c.i], t = p => { const a = ansText(o, p.ans, c.skip); return a ? ` (${a})` : ''; }; return `${c.name.replace(/^\S+\s(?=\S)/u, m => /\p{Extended_Pictographic}/u.test(m) ? '' : m)} (${c.ps.length}): ${c.ps.map(p => p.n + t(p)).join(', ') || '-'}${c.wl.length ? ` · waitlist: ${c.wl.map(p => p.n).join(', ')}` : ''}`; })].join('\n');
   }
   let rosterP = null, histEd = false, rosterStale = false;
+  document.addEventListener('ddneed', () => roster());
   const fillRos = () => { $('rosterlist').innerHTML = ROSTER.map(([n, a, k]) => `<option value="${esc(n)} · ${esc(a)}" data-s="${esc(k || '')}">`).join(''); };
   try { const c = JSON.parse(localStorage.getItem('su:ros') || 'null'); if (Array.isArray(c) && c.length) { ROSTER = c; rosterStale = true; } } catch {}
   async function roster(n = 0) {
@@ -1016,6 +1017,7 @@ select.ddn{display:none!important}
     const show = () => {
       const q = fold(inp.value), opts = src ? [...src.options] : [], alt = new Map(opts.map(o => [o.value, fold(o.dataset.s)])), raw = new Map(opts.map(o => [o.value, o.dataset.s || ''])), all = opts.map(o => o.value);
       if (!q) { if (owner === inp) close(); return; }
+      if (!opts.length) inp.dispatchEvent(new CustomEvent('ddneed', { bubbles: true }));
       const at = v => { const i = fold(v).indexOf(q); return i >= 0 ? i : alt.get(v).indexOf(q); };
       shown = all.filter(v => at(v) >= 0).sort((x, y) => at(x) - at(y)).slice(0, 40);
       if (shown.length === 1 && shown[0] === inp.value) { if (owner === inp) close(); return; }
