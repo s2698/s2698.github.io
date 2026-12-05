@@ -75,6 +75,8 @@ button:is(.chip,.tpl,.x,.ed,.rm,.ddb,.me,.themebtn,.thm,.tabs *,.pltabs *,.ddm *
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{text-transform:none;letter-spacing:0;border:1px solid var(--line);background:var(--head);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;cursor:pointer;user-select:none}
 .chip.on{background:color-mix(in srgb,var(--acc) 20%,transparent);border-color:var(--acc)}
+.chip.stray{background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:var(--bad);color:var(--bad)}
+.stray-note{color:var(--bad);margin:6px 0 0;width:100%;text-transform:none;letter-spacing:0;font-weight:600;font-size:13px}
 .optrow{display:grid;grid-template-columns:56px minmax(0,1fr) 66px 136px 90px 28px;gap:6px;align-items:center;margin-bottom:6px}
 .optrow input,.optrow select{padding:6px 8px}
 .optrow .x{border:0;background:none;color:var(--dim);font-size:18px;padding:0}
@@ -575,7 +577,8 @@ select.ddn{display:none!important}
   }
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); };
 
-  const chName = id => { const c = CFG && CFG.channels.find(x => x.id === id); return c ? '#' + c.name : '#' + id; };
+  const OTHER = {};
+  const chName = id => { const c = CFG && CFG.channels.find(x => x.id === id), o = OTHER[id]; return c ? '#' + c.name : o && o.name ? '#' + o.name + (o.server ? ' (' + o.server + ')' : '') : CFG ? 'a channel in another server' : '#' + id; };
   const roleName = id => { const r = CFG && CFG.roles.find(x => x.id === id); return r ? '@' + r.name : '@role'; };
 
   const pickTxt = (o, p, j) => { const ks = (p.ans || [])[j] || [], w = k => ((p.wq || [])[j] || []).includes(k); return [...ks.filter(k => !w(k)), ...ks.filter(w)].map(k => (o.qs[j].choices[k] || '') + (w(k) ? ' (waitlist)' : '')).filter(Boolean).join(', '); };
@@ -817,7 +820,11 @@ select.ddn{display:none!important}
     const bare = cur.opts.map((o, i) => [o, i]).filter(([o]) => !(o.qs || []).length && o.label);
     $('sheetopts').innerHTML = bare.length ? bare.map(([o, i]) => `<label>When someone picks ${esc((o.emoji ? o.emoji + ' ' : '') + o.label)}, write<input data-osheet="${i}" value="${esc(o.sheet || '')}" maxlength="120" placeholder="${esc(o.label)}"></label>`).join('') : '';
     const chans = CFG ? CFG.channels.filter(c => c.on || cur.chans.includes(c.id)) : [];
-    $('chans').innerHTML = chans.length ? chans.map(c => `<span class="chip${cur.chans.includes(c.id) ? ' on' : ''}" data-ch="${c.id}">#${esc(c.name)}</span>`).join('') : '<span class="m">No channels yet. Go to Settings, load the server from Discord and tick the sign-up channels.</span>';
+    const stray = CFG ? cur.chans.filter(id => !CFG.channels.some(c => c.id === id)) : [];
+    $('chans').innerHTML = (chans.length || stray.length ? chans.map(c => `<span class="chip${cur.chans.includes(c.id) ? ' on' : ''}" data-ch="${c.id}">#${esc(c.name)}</span>`).join('') + stray.map(id => { const x = OTHER[id]; return `<span class="chip on stray" data-ch="${esc(id)}" title="Tap to untick">⚠️ ${x && x.name ? '#' + esc(x.name) + (x.server ? ' · ' + esc(x.server) : '') : x && x.gone ? 'Deleted channel' : 'Channel in another server'} ✕</span>`; }).join('') : '<span class="m">No channels yet. Go to Settings, load the server from Discord and tick the sign-up channels.</span>')
+      + (stray.length ? `<p class="m stray-note">${stray.length === 1 ? 'This channel is' : 'These ' + stray.length + ' channels are'} not in ${esc(CFG.name || 'the server picked in Settings')}, but the post still goes there. ${stray.length === 1 ? 'Tap it' : 'Tap one'} to untick it.</p>` : '');
+    const ask = stray.filter(id => !(id in OTHER));
+    if (ask.length) { ask.forEach(id => { OTHER[id] = null; }); call('su-chans', { ids: ask }).then(r => { r.chans.forEach(c => { OTHER[c.id] = c; }); drawForm(); }).catch(() => {}); }
     const roles = CFG ? CFG.roles.filter(r => r.on || cur.roles.includes(r.id)) : [];
     $('roles').innerHTML = roles.length ? roles.map(r => `<span class="chip${cur.roles.includes(r.id) ? ' on' : ''}" data-ro="${r.id}">@${esc(r.name)}</span>`).join('') : '<span class="m">No roles ticked in Settings.</span>';
     $('colours').innerHTML = (COLS.includes(cur.color) ? COLS : COLS.concat(cur.color)).map(c => `<i style="background:${c}" class="${cur.color === c ? 'on' : ''}" data-col="${c}" title="${c}"></i>`).join('');
